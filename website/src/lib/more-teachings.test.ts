@@ -93,23 +93,39 @@ test("pickMoreTeachings: skips unpublished Torah-order neighbours (no coming soo
   );
 });
 
-test("pickMoreTeachings: prefers nearest published prev, then nearest published next", () => {
-  const lech = published("lech-lecha", 3, "2026-09-10");
+test("pickMoreTeachings: prefers nearest published prev, then immediate next if published", () => {
   const toldot = published("toldot", 6, "2026-10-20");
-  const miketz = published("miketz", 10, "2026-08-01");
-  const vayigash = published("vayigash", 11, "2026-08-15");
+  const vayeitzei = published("vayeitzei", 7, "2026-11-10");
+  const vayeshev = published("vayeshev", 9, "2026-11-25");
   const all = [
-    lech,
-    item("vayeitzei", 7),
-    published("vayishlach", 8, "2026-11-20"),
-    item("vayeshev", 9),
-    miketz,
-    vayigash,
     toldot,
+    vayeitzei,
+    published("vayishlach", 8, "2026-11-20"),
+    vayeshev,
   ];
   assert.deepEqual(
     pickMoreTeachings(all, "vayishlach").map((p) => p.slug),
-    ["toldot", "miketz"],
+    ["vayeitzei", "vayeshev"],
+  );
+});
+
+test("pickMoreTeachings: does not jump over an unpublished next week to a later parsha", () => {
+  // Vayeitzei is the nearest previous published; Vayeshev has no video;
+  // Emor is published later in the cycle. The second card should be the
+  // most recently published other (Toldot), not a leap to Emor.
+  const toldot = published("toldot", 6, "2026-10-20");
+  const vayeitzei = published("vayeitzei", 7, "2026-11-10");
+  const emor = published("emor", 31, "2026-05-01");
+  const all = [
+    toldot,
+    vayeitzei,
+    published("vayishlach", 8, "2026-11-20"),
+    item("vayeshev", 9),
+    emor,
+  ];
+  assert.deepEqual(
+    pickMoreTeachings(all, "vayishlach").map((p) => p.slug),
+    ["vayeitzei", "toldot"],
   );
 });
 

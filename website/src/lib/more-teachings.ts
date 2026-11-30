@@ -34,10 +34,12 @@ export function isPublishedTeaching<T extends MoreTeachingsItem>(p: T): boolean 
  * Pick the cards for the "More teachings" row on `/videos/[slug]`.
  *
  * Returns at most `limit` other published teachings, preferring the
- * nearest Torah-order neighbours that already have a video (previous,
- * then next), then filling with the most recently published others.
- * Absorbed double-parsha partners and the current page are excluded.
- * An empty list means the section should be hidden.
+ * nearest published teaching earlier in Torah order, then the immediate
+ * next neighbour if that neighbour already has a video. Don't jump over
+ * an unpublished "next week" to a distant later parsha; leftover slots
+ * are filled with the most recently published others. Absorbed
+ * double-parsha partners and the current page are excluded. An empty
+ * list means the section should be hidden.
  */
 export function pickMoreTeachings<T extends MoreTeachingsItem>(
   all: readonly T[],
@@ -63,18 +65,19 @@ export function pickMoreTeachings<T extends MoreTeachingsItem>(
     seen.add(p.slug);
   };
 
-  // Nearest published neighbour earlier in Torah order, then later.
+  // Nearest published teaching earlier in Torah order.
   for (let i = idx - 1; i >= 0; i--) {
     if (eligible(ordered[i])) {
       take(ordered[i]);
       break;
     }
   }
+
+  // The next non-absorbed neighbour, but only if it already has a video.
   for (let i = idx + 1; i < ordered.length; i++) {
-    if (eligible(ordered[i])) {
-      take(ordered[i]);
-      break;
-    }
+    if (isAbsorbedPartner(ordered[i], [...all])) continue;
+    if (eligible(ordered[i])) take(ordered[i]);
+    break;
   }
 
   // Fill remaining slots with the most recently published other videos.

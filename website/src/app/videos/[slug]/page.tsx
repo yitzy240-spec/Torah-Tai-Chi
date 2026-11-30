@@ -132,9 +132,10 @@ export default async function VideoDetailPage({ params }: Props) {
   const content = await getSiteContent();
 
   // "More teachings": only other published videos — never a coming-soon
-  // placeholder. Prefer the nearest Torah-order neighbours that already
-  // have a video; fill with the most recently published others. Hide the
-  // section when there's nothing real to show (Yonah 2026-11-30).
+  // placeholder. Prefer the nearest published previous teaching, plus the
+  // next neighbour if it already has a video; fill with the most recently
+  // published others. Hide the section when there's nothing real to show
+  // (Yonah 2026-11-30).
   const nearbyList = pickMoreTeachings(all, parsha?.slug);
 
   const scriptParagraphs = parsha?.atightScript
