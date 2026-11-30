@@ -8,6 +8,7 @@ import {
   isAbsorbedPartner,
   DOUBLE_PARSHA_LEAD,
 } from "@/lib/parsha-display";
+import { pickMoreTeachings } from "@/lib/more-teachings";
 import VideoCard from "@/components/VideoCard";
 import ShareRow from "@/components/ShareRow";
 import WatchOnRow from "@/components/WatchOnRow";
@@ -130,20 +131,11 @@ export default async function VideoDetailPage({ params }: Props) {
 
   const content = await getSiteContent();
 
-  // "More teachings": Torah-order neighbours, skipping any partner that's been
-  // absorbed into a combined video (so Matot's next is Devarim, not Masei).
-  const ordered = [...all].sort((a, b) => a.order - b.order);
-  const idx = parsha ? ordered.findIndex((p) => p.slug === parsha!.slug) : -1;
-  const step = (from: number, dir: 1 | -1): Parsha | undefined => {
-    for (let i = from + dir; i >= 0 && i < ordered.length; i += dir) {
-      if (!isAbsorbedPartner(ordered[i], all)) return ordered[i];
-    }
-    return undefined;
-  };
-  const nearbyList = (idx >= 0
-    ? [step(idx, -1), step(idx, 1)]
-    : []
-  ).filter(Boolean) as Parsha[];
+  // "More teachings": only other published videos — never a coming-soon
+  // placeholder. Prefer the nearest Torah-order neighbours that already
+  // have a video; fill with the most recently published others. Hide the
+  // section when there's nothing real to show (Yonah 2026-11-30).
+  const nearbyList = pickMoreTeachings(all, parsha?.slug);
 
   const scriptParagraphs = parsha?.atightScript
     ? parsha.atightScript.split(/\n\n+/).filter(Boolean)
@@ -299,6 +291,7 @@ export default async function VideoDetailPage({ params }: Props) {
                   hebrewName: combinedHebrewName(p, all),
                   date: "",
                 }}
+                thumbUrl={p.thumbUrl}
               />
             ))}
           </div>
