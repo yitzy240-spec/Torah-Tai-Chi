@@ -8,10 +8,12 @@
 //   2. Site CMS card: 5 editable fields + "Publish changes" + "Unpublish".
 //   3. Per-platform cards (Phase 5 cards in their "posted" state — published only).
 //   4. Footer: per-ending downloads (Follow / Subscribe) + "Edit clips" +
-//      "Replace with a new version".
+//      "Edit on-screen text" + "Replace with a new version".
 //
-// "Edit clips" opens Phase 2 on THIS video's own clips (?phase=2&edit=live):
-// fix one clip, stitch again, publish — the new video takes this one's place.
+// "Edit clips" opens Phase 2 on THIS video's own clips (?phase=2&edit=live).
+// "Edit on-screen text" opens Phase 4 on THIS video (?phase=4&edit=live)
+// so the operator can change the hook / captions and re-stitch in place
+// (that overwrites the live file immediately; no re-publish).
 // "Replace" starts over from the script.
 //
 // "Replace" opens a BottomSheet confirm per spec §5.4; confirm calls onReplace.
@@ -428,6 +430,24 @@ export function LiveAtRest(p: Props) {
           >
             Edit clips
           </Link>
+          <Link
+            href={`/videos/${p.parshaSlug}?phase=4&edit=live`}
+            style={{
+              minHeight: 44,
+              display: 'inline-flex',
+              alignItems: 'center',
+              fontSize: 13,
+              fontWeight: 500,
+              background: 'white',
+              color: 'var(--navy-700)',
+              border: '1px solid var(--navy-700)',
+              borderRadius: 8,
+              padding: '0 16px',
+              textDecoration: 'none',
+            }}
+          >
+            Edit on-screen text
+          </Link>
           <button
             type="button"
             onClick={() => setConfirmReplace(true)}
@@ -468,7 +488,7 @@ export function LiveAtRest(p: Props) {
       >
         {p.versionLabel} stays live on torahtaichi.com + the social platforms until you publish
         the new one. The new draft starts from the same script — you can change it — and
-        every clip is made again. To fix one clip in this video, use Edit clips instead.
+        every clip is made again. To fix one clip in this video, use Edit clips. To change the hook or captions on this live video, use Edit on-screen text.
       </BottomSheet>
     </section>
   );

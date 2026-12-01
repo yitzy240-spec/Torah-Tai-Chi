@@ -38,17 +38,22 @@ interface Props {
   initialModelTier: ModelTier;
   moves: TaiChiMove[];
   refImageLibrary: RefImage[];
+  /** Live page "Edit clips": Stitch video starts a new unpublished compose, so drop edit=live. The on-screen-text link stays on the published file. */
+  editingLive?: boolean;
 }
 
-export function Phase2PlanReviewConnected(props: Props) {
+export function Phase2PlanReviewConnected({ editingLive, ...props }: Props) {
   const router = useRouter();
 
   // Phase 2 ALWAYS advances to Phase 4 (the stitched-video viewer).
   // When all clips are rendered, Phase 2's bottom CTA fires composeVideo
   // first, then calls this to navigate; the new compose job is freshly
   // queued and Phase 4's realtime sub picks up the mp4_path when Modal
-  // finishes. Phase 3 (post-stitch per-clip iteration) is reachable from
-  // Phase 4 via 'Back to clips' for operators who want to keep iterating.
+  // finishes.
+  //
+  // Do not carry ?edit=live here. composeVideo creates a NEW unpublished
+  // compose row. If we kept edit=live, Phase 4 would open the already-
+  // published file and hide (or worse, overwrite) the stitch just started.
   function handleAdvance() {
     router.push(`/videos/${props.parshaSlug}?phase=4`);
   }
@@ -57,12 +62,17 @@ export function Phase2PlanReviewConnected(props: Props) {
     router.push(`/videos/${props.parshaSlug}?phase=1`);
   }
 
+  function handleEditLiveText() {
+    router.push(`/videos/${props.parshaSlug}?phase=4&edit=live`);
+  }
+
   return (
     <Phase2PlanReview
       {...props}
       refImageLibrary={props.refImageLibrary}
       onAdvance={handleAdvance}
       onBack={handleBack}
+      onEditLiveText={editingLive ? handleEditLiveText : undefined}
     />
   );
 }

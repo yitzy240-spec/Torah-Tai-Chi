@@ -8,7 +8,7 @@
 
 import { createClient } from '@/lib/supabase/server';
 import { DOUBLE_PARSHA_PARTNER, joinParshaNames } from '@/lib/parsha-display';
-import { selectPageState, hasScriptRows } from '@/lib/page-state';
+import { selectPageState, hasScriptRows, showDraftViewFor } from '@/lib/page-state';
 import type { DraftPhase, PageState } from '@/lib/page-state';
 import type { PersistentLiveStrip } from '../_components/persistent-live-strip';
 
@@ -83,6 +83,7 @@ export async function fetchPageShellData(
   slug: string,
   continueParam: boolean,
   phaseParam: DraftPhase | null,
+  editLive = false,
 ): Promise<ShellData | null> {
   const supabase = await createClient();
 
@@ -264,13 +265,17 @@ export async function fetchPageShellData(
       : null;
   const phase = phaseParam ?? statePhase;
 
-  // live-at-rest + ?phase=2 is the live page's "Edit clips": Phase 2 on the
-  // published video's own plan (editablePlanJobId). Other phases still need a
-  // draft, so they keep falling through to the live page.
-  const showDraftView =
-    state.kind === 'draft-in-progress' ||
-    (state.kind === 'live-and-draft' && (continueParam || phaseParam !== null)) ||
-    (state.kind === 'live-at-rest' && phaseParam === 2);
+  // live-at-rest + ?phase=2 is the live page's "Edit clips" (the published
+  // video's own plan). live-at-rest + ?phase=4&edit=live is "Edit on-screen
+  // text": the published compose job, without starting a new draft. A bare
+  // ?phase=4 (no edit=live) still falls through to the live page so a stray
+  // bookmark cannot open the stitch editor on a published video.
+  const showDraftView = showDraftViewFor({
+    kind: state.kind,
+    continueParam,
+    phaseParam,
+    editLive,
+  });
 
   return {
     parsha,

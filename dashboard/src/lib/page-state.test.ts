@@ -1,7 +1,7 @@
 // dashboard/src/lib/page-state.test.ts
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { selectPageState, hasScriptRows } from './page-state.ts';
+import { selectPageState, hasScriptRows, showDraftViewFor, editablePhase4Target } from './page-state.ts';
 
 const base = { jobs: [], videos: [], posts: [], clipsByJobId: {}, hasScripts: false };
 
@@ -389,3 +389,131 @@ test('a video published only via a post counts as live', () => {
   assert.equal(s.kind, 'live-and-draft');
   if (s.kind === 'live-and-draft') assert.equal(s.draftJobId, 'j-2027-plan');
 });
+
+test('showDraftViewFor: published video stays on the live page by default', () => {
+  assert.equal(
+    showDraftViewFor({ kind: 'live-at-rest', continueParam: false, phaseParam: null }),
+    false,
+  );
+  assert.equal(
+    showDraftViewFor({ kind: 'live-at-rest', continueParam: true, phaseParam: 4 }),
+    false,
+  );
+  assert.equal(
+    showDraftViewFor({ kind: 'live-at-rest', continueParam: false, phaseParam: 4 }),
+    false,
+  );
+});
+
+test('showDraftViewFor: live-at-rest + ?phase=2 opens Edit clips', () => {
+  assert.equal(
+    showDraftViewFor({ kind: 'live-at-rest', continueParam: false, phaseParam: 2 }),
+    true,
+  );
+});
+
+test('showDraftViewFor: live-at-rest + ?phase=4&edit=live opens the stitch editor', () => {
+  assert.equal(
+    showDraftViewFor({
+      kind: 'live-at-rest',
+      continueParam: false,
+      phaseParam: 4,
+      editLive: true,
+    }),
+    true,
+  );
+});
+
+test('showDraftViewFor: a draft still opens every phase', () => {
+  assert.equal(
+    showDraftViewFor({ kind: 'draft-in-progress', continueParam: false, phaseParam: 4 }),
+    true,
+  );
+  assert.equal(
+    showDraftViewFor({ kind: 'live-and-draft', continueParam: false, phaseParam: 4 }),
+    true,
+  );
+  assert.equal(
+    showDraftViewFor({ kind: 'live-and-draft', continueParam: true, phaseParam: null }),
+    true,
+  );
+});
+
+const phase4Jobs = [
+  { id: 'compose-live', videoId: 'v-live', clipPlanId: null },
+  { id: 'compose-draft', videoId: 'v-draft', clipPlanId: 'cp-draft' },
+];
+const phase4Videos = [
+  { id: 'v-live', jobId: 'compose-live' },
+  { id: 'v-draft', jobId: 'compose-draft' },
+];
+
+test('editablePhase4Target: draft compose job when not editing live', () => {
+  const t = editablePhase4Target({
+    kind: 'draft-in-progress',
+    draftJobId: 'compose-draft',
+    liveVideoId: null,
+    videos: phase4Videos,
+    jobs: phase4Jobs,
+    editLive: false,
+  });
+  assert.deepEqual(t, {
+    jobId: 'compose-draft',
+    videoId: 'v-draft',
+    clipPlanId: 'cp-draft',
+  });
+});
+
+test('editablePhase4Target: live-at-rest + edit=live resolves the published video', () => {
+  const t = editablePhase4Target({
+    kind: 'live-at-rest',
+    draftJobId: null,
+    liveVideoId: 'v-live',
+    videos: phase4Videos,
+    jobs: phase4Jobs,
+    editLive: true,
+  });
+  assert.deepEqual(t, {
+    jobId: 'compose-live',
+    videoId: 'v-live',
+    clipPlanId: null,
+  });
+});
+
+test('editablePhase4Target: edit=live beats an unrelated draft', () => {
+  const t = editablePhase4Target({
+    kind: 'live-and-draft',
+    draftJobId: 'compose-draft',
+    liveVideoId: 'v-live',
+    videos: phase4Videos,
+    jobs: phase4Jobs,
+    editLive: true,
+  });
+  assert.equal(t?.videoId, 'v-live');
+  assert.equal(t?.jobId, 'compose-live');
+});
+
+test('editablePhase4Target: live-and-draft without edit=live keeps the draft stitch', () => {
+  const t = editablePhase4Target({
+    kind: 'live-and-draft',
+    draftJobId: 'compose-draft',
+    liveVideoId: 'v-live',
+    videos: phase4Videos,
+    jobs: phase4Jobs,
+    editLive: false,
+  });
+  assert.equal(t?.videoId, 'v-draft');
+});
+
+test('editablePhase4Target: null when the draft compose has no video yet', () => {
+  const t = editablePhase4Target({
+    kind: 'draft-in-progress',
+    draftJobId: 'compose-draft',
+    liveVideoId: null,
+    videos: [],
+    jobs: [{ id: 'compose-draft', videoId: null, clipPlanId: null }],
+    editLive: false,
+  });
+  assert.equal(t, null);
+});
+
