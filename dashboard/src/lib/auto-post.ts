@@ -488,6 +488,20 @@ export async function autoPost(args: AutoPostArgs): Promise<AutoPostResult> {
           ),
         }));
 
+        if (ytVideo.thumbnailError) {
+          // The video is up but YouTube kept its own auto frame. Make that
+          // visible (it used to be swallowed) so the cause is on record.
+          await logEvent({
+            actor: 'youtube',
+            level: 'warn',
+            event: 'youtube.thumbnail.rejected',
+            subjectType: 'video',
+            subjectId: args.videoId,
+            message: `YouTube did not apply the custom thumbnail: ${ytVideo.thumbnailError}`,
+            details: { youtubeVideoId: ytVideo.id },
+          });
+        }
+
         const youtubeUrl = `https://youtube.com/shorts/${ytVideo.id}`;
         await supabase.from('posts').insert({
           video_id: args.videoId,

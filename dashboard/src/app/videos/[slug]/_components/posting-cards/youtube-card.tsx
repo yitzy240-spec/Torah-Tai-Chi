@@ -28,6 +28,7 @@ import { savePlatformCaption } from '@/app/actions/video-page/save-platform-capt
 import { saveSocialMetadata } from '@/app/actions/video-page/save-social-metadata';
 import { postToPlatform } from '@/app/actions/video-page/post-platform';
 import { saveYouTubeThumbnail } from '@/app/actions/video-page/save-youtube-thumbnail';
+import { applyYouTubeThumbnailToPost } from '@/app/actions/video-page/apply-youtube-thumbnail';
 
 interface PostRow {
   id: string;
@@ -88,6 +89,7 @@ export function YouTubeCard({
   const [tagsInput, setTagsInput] = useState(youtubeTags.join(', '));
   const [posting, startPosting] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const [thumbStatus, setThumbStatus] = useState<{ ok: boolean; text: string } | null>(null);
 
   const effectiveStatus = post?.status ?? null;
 
@@ -103,6 +105,16 @@ export function YouTubeCard({
   async function handlePickFrame(blob: Blob): Promise<void> {
     const { url } = await saveYouTubeThumbnail(videoId, await blobToDataUrl(blob));
     setPickedThumbUrl(url);
+  }
+
+  async function handleApplyToLive(blob: Blob): Promise<void> {
+    setThumbStatus(null);
+    const res = await applyYouTubeThumbnailToPost(videoId, await blobToDataUrl(blob));
+    if (res.ok) {
+      setThumbStatus({ ok: true, text: 'Thumbnail sent to YouTube. It can take a few minutes to show up (and Shorts may keep showing a video frame in some places).' });
+    } else {
+      setThumbStatus({ ok: false, text: res.error });
+    }
   }
 
   // Scheduled state
@@ -149,8 +161,24 @@ export function YouTubeCard({
             View on YouTube →
           </a>
         )}
+        {videoMp4Url && (
+          <div style={{ marginTop: 12 }}>
+            <FramePicker
+              videoUrl={videoMp4Url}
+              initialThumbUrl={pickedThumbUrl ?? initialThumbUrl}
+              onPick={handleApplyToLive}
+              label="Change the YouTube thumbnail"
+              buttonLabel="Use this frame as the YouTube thumbnail"
+            />
+            {thumbStatus && (
+              <div style={{ fontSize: 12, marginTop: 6, color: thumbStatus.ok ? 'var(--ink-700)' : 'var(--tassel)' }}>
+                {thumbStatus.text}
+              </div>
+            )}
+          </div>
+        )}
         <div style={{ marginTop: 10, fontSize: 12, color: 'var(--ink-500)' }}>
-          YouTube videos can be edited directly in YouTube Studio.
+          Titles, descriptions and tags can be edited directly in YouTube Studio.
         </div>
       </div>
     );

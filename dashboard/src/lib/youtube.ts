@@ -204,6 +204,8 @@ export interface UploadVideoArgs {
 export interface UploadVideoResult {
   id: string;
   status: string;
+  /** Set when a custom thumbnail was requested but YouTube did not accept it. */
+  thumbnailError?: string;
 }
 
 /**
@@ -258,24 +260,54 @@ export async function uploadVideo(args: UploadVideoArgs): Promise<UploadVideoRes
   if (!upRes.ok) throw new Error(`YouTube videos.insert: ${upRes.status} ${await upRes.text()}`);
   const upBody = (await upRes.json()) as { id: string; status: { uploadStatus: string; privacyStatus: string } };
 
+  let thumbnailError: string | undefined;
   if (args.thumbnailUrl) {
     try {
       const thumbRes = await fetch(args.thumbnailUrl);
-      if (thumbRes.ok) {
+      if (!thumbRes.ok) {
+        thumbnailError = `could not download thumbnail (${thumbRes.status})`;
+      } else {
         const thumbBytes = await thumbRes.arrayBuffer();
         const ct = thumbRes.headers.get('content-type') ?? 'image/png';
-        await fetch(`${THUMBNAILS_ENDPOINT}?videoId=${encodeURIComponent(upBody.id)}&uploadType=media`, {
+        const setRes = await fetch(`${THUMBNAILS_ENDPOINT}?videoId=${encodeURIComponent(upBody.id)}&uploadType=media`, {
           method: 'POST',
           headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': ct },
           body: thumbBytes,
         });
+        if (!setRes.ok) {
+          thumbnailError = `thumbnails.set ${setRes.status}: ${(await setRes.text()).slice(0, 300)}`;
+        }
       }
-    } catch {
-      // Non-fatal — the video is still uploaded.
+    } catch (err) {
+      thumbnailError = `thumbnail step threw: ${err instanceof Error ? err.message : String(err)}`;
     }
+    // Non-fatal: the video is still uploaded. The caller logs the reason.
   }
 
-  return { id: upBody.id, status: upBody.status.uploadStatus };
+  return { id: upBody.id, status: upBody.status.uploadStatus, thumbnailError };
+}
+
+/**
+ * Set a custom thumbnail on an already-uploaded video. Returns null on
+ * success or a short error string (never throws).
+ */
+export async function setVideoThumbnail(videoId: string, thumbnailUrl: string): Promise<string | null> {
+  try {
+    const accessToken = await getAccessToken();
+    const thumbRes = await fetch(thumbnailUrl);
+    if (!thumbRes.ok) return `could not download thumbnail (${thumbRes.status})`;
+    const thumbBytes = await thumbRes.arrayBuffer();
+    const ct = thumbRes.headers.get('content-type') ?? 'image/jpeg';
+    const setRes = await fetch(`${THUMBNAILS_ENDPOINT}?videoId=${encodeURIComponent(videoId)}&uploadType=media`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': ct },
+      body: thumbBytes,
+    });
+    if (!setRes.ok) return `thumbnails.set ${setRes.status}: ${(await setRes.text()).slice(0, 300)}`;
+    return null;
+  } catch (err) {
+    return `thumbnail step threw: ${err instanceof Error ? err.message : String(err)}`;
+  }
 }
 
 // ─────────────────────────────────────────────────────────────────────────
