@@ -676,7 +676,7 @@ export function StartNextVideoPicker({
             }}
           >
             <div style={{ ...cardLabel, color: 'var(--cedar-700)' }}>
-              Upcoming holiday · in {upcomingHoliday.days <= 0 ? 0 : upcomingHoliday.days} days
+              Upcoming holiday
             </div>
             <div style={cardTitle}>{upcomingHoliday.name}</div>
             <div style={{ ...cardSub, color: 'var(--cedar-600)' }}>Special occasion video</div>
