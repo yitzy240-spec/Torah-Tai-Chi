@@ -29,6 +29,10 @@ from src.on_screen_overlay import (
     wrap_cue_text,
     max_chars_for_font,
     tokenize_for_wrap,
+    line_fits_width,
+    fit_hook_overlay,
+    build_ass_file,
+    CHAR_WIDTH_FRAC,
 )
 
 
@@ -240,9 +244,70 @@ def test_wrap_splits_em_dash_and_fits_hook_width():
     assert "adapting" in wrapped and "giving" in wrapped
     # Estimated pixel width of each line stays inside the gutters.
     usable = layout.usable_width()
-    from src.on_screen_overlay import CHAR_WIDTH_FRAC
     for line in lines:
         assert len(line) * layout.hook_font * CHAR_WIDTH_FRAC <= usable + 1
+
+
+VAYEISHEV_HOOK = "They threw their own brother into a pit. Then sold him."
+
+
+def test_wrap_does_not_dump_overflow_onto_the_last_line():
+    # The previous wrap kept leftover words on line 2 once max_lines was
+    # hit, which libass then centered off both edges of the frame.
+    wrapped = wrap_cue_text(VAYEISHEV_HOOK, max_chars=18, max_lines=2)
+    lines = wrapped.split(r"\N")
+    assert all(len(line) <= 18 for line in lines)
+    assert "sold" in wrapped and "him" in wrapped
+    assert len(lines) >= 3
+
+
+def test_vayeishev_hook_fits_two_lines_after_font_shrink():
+    layout = compute_layout(720, 1280)
+    wrapped, fitted = fit_hook_overlay(VAYEISHEV_HOOK, layout)
+    lines = wrapped.split(r"\N")
+    assert 1 <= len(lines) <= HOOK_MAX_LINES
+    assert fitted.hook_font < layout.hook_font
+    assert fitted.hook_font >= 22
+    usable = fitted.usable_width()
+    for line in lines:
+        assert line_fits_width(line, fitted.hook_font, usable)
+        assert "sold" in wrapped or "pit" in wrapped
+    assert "brother" in wrapped and "sold" in wrapped
+
+
+def test_short_hook_keeps_the_default_font():
+    layout = compute_layout(720, 1280)
+    wrapped, fitted = fit_hook_overlay("Why did Lavan run?", layout)
+    assert r"\N" not in wrapped
+    assert fitted.hook_font == layout.hook_font
+    assert line_fits_width(wrapped, fitted.hook_font, layout.usable_width())
+
+
+def test_build_ass_hook_stays_inside_frame(tmp_path: Path):
+    layout = compute_layout(720, 1280)
+    ass = tmp_path / "hook.ass"
+    build_ass_file(
+        caption_cues=[],
+        hook={"text": VAYEISHEV_HOOK, "start": 0.0, "end": 3.0, "role": "hook"},
+        out_path=ass,
+        layout=layout,
+    )
+    body = ass.read_text()
+    # Dialogue line after the style header
+    dialogue = [ln for ln in body.splitlines() if ln.startswith("Dialogue:")]
+    assert len(dialogue) == 1
+    # Text after the last comma of the ASS event format
+    text = dialogue[0].split(",,", 1)[-1]
+    # Strip the {\\an5\\pos(...)} override
+    if "}" in text:
+        text = text.split("}", 1)[1]
+    lines = text.split(r"\N")
+    assert 1 <= len(lines) <= HOOK_MAX_LINES
+    # Font must have been shrunk via \\fs or the style is already small.
+    assert "\\fs" in dialogue[0] or "Style: Hook,Inter," in body
+    _, fitted = fit_hook_overlay(VAYEISHEV_HOOK, layout)
+    for line in lines:
+        assert line_fits_width(line, fitted.hook_font, layout.usable_width())
 
 
 

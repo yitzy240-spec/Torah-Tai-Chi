@@ -32,7 +32,7 @@ from __future__ import annotations
 import os
 import re
 import subprocess
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, Sequence
 
@@ -69,6 +69,10 @@ CHAR_WIDTH_FRAC = 0.62
 SIDE_GUTTER_FRAC = 0.08
 HOOK_MAX_LINES = 2
 CAPTION_MAX_LINES = 2
+# Floor when shrinking a long hook so it stays on-frame. At 22px, two
+# lines still hold an 80-character hook (the admin field's maxLength)
+# inside the 8% gutters of a 720x1280 frame.
+MIN_HOOK_FONT = 22
 
 # Brand tokens (website/src/styles/tokens.css): brighter brass so it stays
 # readable on both the dark dojo and a bright outdoor sky, with the same
@@ -692,7 +696,14 @@ def wrap_cue_text(
     max_chars: int = MAX_CUE_CHARS,
     max_lines: int = CAPTION_MAX_LINES,
 ) -> str:
-    """Wrap into at most max_lines, breaking at spaces so glyphs stay on-frame."""
+    """Wrap at spaces so no line is longer than max_chars (except one long word).
+
+    max_lines is a target, not a hard cap. If the text needs more lines,
+    this returns them rather than dumping leftover words onto the last
+    line — that overflow was centered by libass and ran off both sides
+    of the 9:16 frame (Vayeishev 2026-12-01). Callers that must stay
+    within a line budget should shrink the font (see fit_hook_overlay).
+    """
     words = tokenize_for_wrap(text)
     if not words:
         return ""
@@ -703,13 +714,11 @@ def wrap_cue_text(
     for word in words:
         trial = (" ".join(lines[-1] + [word])).strip() if lines[-1] else word
         if lines[-1] and len(trial) > max_chars:
-            if len(lines) >= max_lines:
-                lines[-1].append(word)
-            else:
-                lines.append([word])
+            lines.append([word])
         else:
             lines[-1].append(word)
-    # Don't leave a tiny orphan ("a", "the") alone on the last line.
+    # Don't leave a tiny orphan ("a", "the") alone on the last line,
+    # but never re-overflow a line to do it.
     if (
         len(lines) >= 2
         and len(lines[-1]) == 1
@@ -717,10 +726,62 @@ def wrap_cue_text(
         and lines[-2]
     ):
         stolen = lines[-2].pop()
-        lines[-1].insert(0, stolen)
+        merged = " ".join([stolen] + lines[-1])
+        if len(merged) <= max_chars:
+            lines[-1].insert(0, stolen)
+        else:
+            lines[-2].append(stolen)
         if not lines[-2]:
             lines.pop(-2)
+    _ = max_lines  # documented as a target; see docstring
     return r"\N".join(" ".join(part) for part in lines if part)
+
+
+def line_fits_width(line: str, font_size: int, usable_width: int) -> bool:
+    """True if the estimated Inter Bold width stays inside the gutters."""
+    return len(line) * font_size * CHAR_WIDTH_FRAC <= usable_width + 1
+
+
+def hook_text_fits(
+    text: str,
+    font_size: int,
+    usable_width: int,
+    max_lines: int = HOOK_MAX_LINES,
+) -> tuple[bool, str]:
+    compact = " ".join(tokenize_for_wrap(text))
+    # Prefer a single line when the actual (estimated) width fits, even
+    # if the conservative char budget would wrap it.
+    if compact and line_fits_width(compact, font_size, usable_width):
+        return True, compact
+    max_chars = max_chars_for_font(usable_width, font_size)
+    wrapped = wrap_cue_text(text, max_chars=max_chars, max_lines=max_lines)
+    lines = [ln for ln in wrapped.split(r"\N") if ln]
+    fits = (
+        1 <= len(lines) <= max_lines
+        and all(line_fits_width(line, font_size, usable_width) for line in lines)
+    )
+    return fits, wrapped
+
+
+def fit_hook_overlay(text: str, layout: OverlayLayout) -> tuple[str, OverlayLayout]:
+    """Wrap the hook and shrink its font until every line stays on-frame."""
+    text = " ".join(tokenize_for_wrap(text))
+    if not text:
+        return "", layout
+    usable = layout.usable_width()
+    font = layout.hook_font
+    while font >= MIN_HOOK_FONT:
+        fits, wrapped = hook_text_fits(text, font, usable, HOOK_MAX_LINES)
+        if fits:
+            if font == layout.hook_font:
+                return wrapped, layout
+            return wrapped, replace(layout, hook_font=font)
+        font -= 1
+    max_chars = max_chars_for_font(usable, MIN_HOOK_FONT)
+    wrapped = wrap_cue_text(
+        text, max_chars=max_chars, max_lines=HOOK_MAX_LINES,
+    )
+    return wrapped, replace(layout, hook_font=MIN_HOOK_FONT)
 
 
 def escape_ass_text(text: str) -> str:
@@ -804,13 +865,16 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     hook_end = float(hook["end"]) if hook else None
     caption_cues = suppress_captions_during_hook(caption_cues, hook_end)
     if hook:
-        hook_text = escape_ass_text(wrap_cue_text(
-            hook["text"], max_chars=layout.max_chars(layout.hook_font),
-            max_lines=HOOK_MAX_LINES,
-        ))
-        hook_lines = hook_text.count(r"\N") + 1
-        hook_y = hook_center_y(layout, hook_lines)
-        pos = f"{{\\an5\\pos({layout.cx},{hook_y})}}"
+        hook_text, hook_layout = fit_hook_overlay(hook["text"], layout)
+        hook_text = escape_ass_text(hook_text)
+        hook_lines = hook_text.count(r"\N") + 1 if hook_text else 1
+        hook_y = hook_center_y(hook_layout, hook_lines)
+        fs = (
+            f"\\fs{hook_layout.hook_font}"
+            if hook_layout.hook_font != layout.hook_font
+            else ""
+        )
+        pos = f"{{\\an5\\pos({hook_layout.cx},{hook_y}){fs}}}"
         lines.append(
             f"Dialogue: 1,{_fmt_ass_time(hook['start'])},{_fmt_ass_time(hook['end'])},"
             f"Hook,,0,0,0,,{pos}{hook_text}"
@@ -851,11 +915,8 @@ def burn_overlay_on_mp4(
 ) -> Path:
     layout = compute_layout(video_w, video_h)
     if hook:
-        hook_wrapped = wrap_cue_text(
-            hook["text"], max_chars=layout.max_chars(layout.hook_font),
-            max_lines=HOOK_MAX_LINES,
-        )
-        hook_lines = (hook_wrapped.count(r"\N") + 1) if hook_wrapped else 1
+        _hook_wrapped, layout = fit_hook_overlay(hook["text"], layout)
+        hook_lines = (_hook_wrapped.count(r"\N") + 1) if _hook_wrapped else 1
         layout = adapt_overlay_layout(layout, face, hook_lines=hook_lines)
     font = resolve_font_path(font_path)
     ass_path = out_mp4.with_suffix(".ass")

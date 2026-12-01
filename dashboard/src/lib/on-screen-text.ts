@@ -28,3 +28,13 @@ export function onScreenStitchPayload(fields: OnScreenTextFields): {
     enabled: fields.enabled,
   };
 }
+
+/** Two lines at the default hook font on a 720×1280 frame (~18 chars each). */
+export const HOOK_SAFE_CHAR_BUDGET = 36;
+
+/** True when a hook is likely to need a smaller font to stay on frame. */
+export function hookLikelyOverflowsFrame(hookText: string): boolean {
+  const compact = hookText.trim().replace(/\s+/g, ' ');
+  return compact.length > HOOK_SAFE_CHAR_BUDGET;
+}
+

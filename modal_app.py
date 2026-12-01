@@ -8,10 +8,12 @@ The worker itself runs in Modal's Python sandbox. Uses the same src/ modules
 as the CLI does — no pipeline logic is duplicated here.
 """
 from __future__ import annotations
+
 import asyncio
 import hmac
 import os
 import re
+import shutil
 import sys
 import time
 from datetime import datetime, timedelta, timezone
@@ -229,6 +231,34 @@ def _load_on_screen_overlay_inputs(sb, job_id: str):
     return settings, clips
 
 
+def _extract_unburned_poster(follow_mp4: Path) -> None:
+    """Grab the 20% poster frame before captions are burned in.
+
+    extract_thumbnail defaults to 20% of duration. After burn-in that
+    frame is mid-sentence spoken text, which the admin and website
+    players then show as the poster at 0:00 (Vayeishev 2026-12-01,
+    "him, gifting him"). Taking the frame first keeps a clean cover.
+    """
+    from src.thumbnails import extract_thumbnail
+    dest = follow_mp4.with_name("pre_overlay_thumb.png")
+    try:
+        extract_thumbnail(follow_mp4, dest, percent=20.0)
+    except Exception as err:
+        print(f"[thumb] pre-overlay extract skipped: {type(err).__name__}: {err}")
+
+
+def _materialize_poster_thumb(final_mp4: Path, dest: Path) -> Path:
+    """Prefer the pre-overlay poster when it exists; otherwise extract."""
+    from src.thumbnails import extract_thumbnail
+    pre = final_mp4.with_name("pre_overlay_thumb.png")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    if pre.is_file():
+        if pre.resolve() != dest.resolve():
+            shutil.copy2(pre, dest)
+        return dest
+    return extract_thumbnail(final_mp4, dest, percent=20.0)
+
+
 def _maybe_burn_on_screen_text(
     sb, job_id: str, dests: dict, have_subscribe: bool,
 ) -> None:
@@ -352,9 +382,11 @@ def _stitch_and_upload_final(
         else:
             concat_final_video(clips, final_mp4, cut_types=cut_types)
 
-    # Hook + spoken captions are burned onto each ending AFTER concat so
-    # they never sit over the Follow/Subscribe end card, and a burn
-    # failure cannot discard the stitch (or the paid clips behind it).
+    # Poster frame from the unburned stitch, then hook + spoken captions.
+    # Captions are burned AFTER concat so they never sit over the
+    # Follow/Subscribe end card, and a burn failure cannot discard the
+    # stitch (or the paid clips behind it).
+    _extract_unburned_poster(dests[FOLLOW])
     _maybe_burn_on_screen_text(sb, job_id, dests, have_subscribe)
 
     # Stay under Supabase Storage's project global file-size limit (Free:
@@ -1209,7 +1241,7 @@ def run_pipeline(job_id: str) -> dict | None:
         thumb_storage_path: str | None = None
         try:
             thumb_local = work_dir / "thumb.png"
-            extract_thumbnail(final_mp4, thumb_local, percent=20.0)
+            _materialize_poster_thumb(final_mp4, thumb_local)
             thumb_storage_path = upload_thumbnail(thumb_local, f"jobs/{job_id}/thumb.png")
         except Exception as thumb_err:
             print(f"[thumb] skipped for job {job_id}: {type(thumb_err).__name__}: {thumb_err}")
@@ -3814,7 +3846,7 @@ def regen_smart(job_id: str) -> dict | None:
         thumb_storage_path: str | None = None
         try:
             thumb_local = work_dir / "thumb.png"
-            extract_thumbnail(final_mp4, thumb_local, percent=20.0)
+            _materialize_poster_thumb(final_mp4, thumb_local)
             thumb_storage_path = upload_thumbnail(thumb_local, f"jobs/{job_id}/thumb.png")
         except Exception as thumb_err:
             print(f"[thumb] skipped for smart regen job {job_id}: {type(thumb_err).__name__}: {thumb_err}")
@@ -4297,7 +4329,7 @@ def regen_clip(job_id: str) -> dict | None:
         thumb_storage_path: str | None = None
         try:
             thumb_local = work_dir / "thumb.png"
-            extract_thumbnail(final_mp4, thumb_local, percent=20.0)
+            _materialize_poster_thumb(final_mp4, thumb_local)
             thumb_storage_path = upload_thumbnail(thumb_local, f"jobs/{job_id}/thumb.png")
         except Exception as thumb_err:
             print(f"[thumb] skipped for surgery job {job_id}: {type(thumb_err).__name__}: {thumb_err}")
@@ -5626,7 +5658,7 @@ def regen_agent(job_id: str) -> dict | None:
         thumb_storage_path: str | None = None
         try:
             thumb_local = work_dir / "thumb.png"
-            extract_thumbnail(final_mp4, thumb_local, percent=20.0)
+            _materialize_poster_thumb(final_mp4, thumb_local)
             thumb_storage_path = upload_thumbnail(thumb_local, f"jobs/{job_id}/thumb.png")
         except Exception as thumb_err:
             print(f"[thumb] skipped for regen_agent job {job_id}: {type(thumb_err).__name__}: {thumb_err}")
@@ -6205,7 +6237,7 @@ def regen_single_clip(job_id: str) -> dict | None:
         thumb_storage_path: str | None = None
         try:
             thumb_local = work_dir / "thumb.png"
-            extract_thumbnail(final_mp4, thumb_local, percent=20.0)
+            _materialize_poster_thumb(final_mp4, thumb_local)
             thumb_storage_path = upload_thumbnail(
                 thumb_local, f"jobs/{job_id}/thumb.png"
             )
@@ -7237,7 +7269,7 @@ def clips_only_job(job_id: str) -> dict | None:
         thumb_storage_path: str | None = None
         try:
             thumb_local = work_dir / "thumb.png"
-            extract_thumbnail(final_mp4, thumb_local, percent=20.0)
+            _materialize_poster_thumb(final_mp4, thumb_local)
             thumb_storage_path = upload_thumbnail(
                 thumb_local, f"jobs/{job_id}/thumb.png"
             )
@@ -7969,7 +8001,7 @@ def regen_clip_from_text(job_id: str) -> dict | None:
         thumb_storage_path: str | None = None
         try:
             thumb_local = work_dir / "thumb.png"
-            extract_thumbnail(final_mp4, thumb_local, percent=20.0)
+            _materialize_poster_thumb(final_mp4, thumb_local)
             thumb_storage_path = upload_thumbnail(
                 thumb_local, f"jobs/{job_id}/thumb.png"
             )
@@ -8309,7 +8341,7 @@ def compose_video(compose_job_id: str) -> dict | None:
 
         compose_video_row = (
             sb.table("videos")
-            .select("id, composed_from_clip_ids, spoken_script, stitch_settings")
+            .select("id, composed_from_clip_ids, spoken_script, stitch_settings, thumb_path")
             .eq("job_id", compose_job_id)
             .single().execute().data
         )
@@ -8369,7 +8401,7 @@ def compose_video(compose_job_id: str) -> dict | None:
         thumb_storage_path: str | None = None
         try:
             thumb_local = work_dir / "thumb.png"
-            extract_thumbnail(final_mp4, thumb_local, percent=20.0)
+            _materialize_poster_thumb(final_mp4, thumb_local)
             thumb_storage_path = upload_thumbnail(
                 thumb_local, f"jobs/{compose_job_id}/thumb.png"
             )
@@ -8414,7 +8446,11 @@ def compose_video(compose_job_id: str) -> dict | None:
             "spoken_script": spoken_script,
         }
         if thumb_storage_path:
-            update["thumb_path"] = thumb_storage_path
+            existing_thumb = compose_video_row.get("thumb_path") or ""
+            # Operator-picked site covers live under thumbnails/ and must
+            # survive a free re-stitch (Vayeishev 2026-12-01).
+            if not str(existing_thumb).startswith("thumbnails/"):
+                update["thumb_path"] = thumb_storage_path
         sb.table("videos").update(update).eq(
             "id", compose_video_row["id"]
         ).execute()
