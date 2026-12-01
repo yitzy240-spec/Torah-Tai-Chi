@@ -46,7 +46,7 @@ SAFE_TOP_FRAC = 0.14
 SAFE_BOTTOM_FRAC = 0.35  # measured from the bottom of the frame
 HOOK_DURATION_S = 3.0
 HOOK_FONT_FRAC = 0.042
-CAPTION_FONT_FRAC = 0.046
+CAPTION_FONT_FRAC = 0.0414  # 10% smaller than the earlier 0.046 (Yonah, Dec 1)
 HOOK_OUTLINE = 6
 CAPTION_OUTLINE = 5
 # Default hook is top-aligned at the 14% safe line when the face sits
