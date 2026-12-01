@@ -82,7 +82,7 @@ def test_hook_sits_above_the_face_on_a_low_closeup():
         FaceBox(left=261, top=334, right=464, bottom=629, score=0.92),
         hook_lines=2,
     )
-    hook = hook_box(layout, lines=HOOK_MAX_LINES)
+    hook = hook_box(layout, lines=2)
     assert layout.hook_placement == "above"
     assert hook.top == layout.safe_top == 179  # 14% of 1280
     # Hook ends at the YuNet hairline (~26%), well above the eyes (~32%).
@@ -242,10 +242,9 @@ def test_wrap_splits_em_dash_and_fits_hook_width():
     assert 1 <= len(lines) <= 3
     assert all(len(line) <= max_chars + 2 for line in lines)  # +2 for a trailing dash
     assert "adapting" in wrapped and "giving" in wrapped
-    # Estimated pixel width of each line stays inside the gutters.
     usable = layout.usable_width()
     for line in lines:
-        assert len(line) * layout.hook_font * CHAR_WIDTH_FRAC <= usable + 1
+        assert line_fits_width(line, layout.hook_font, usable)
 
 
 VAYEISHEV_HOOK = "They threw their own brother into a pit. Then sold him."
@@ -261,18 +260,55 @@ def test_wrap_does_not_dump_overflow_onto_the_last_line():
     assert len(lines) >= 3
 
 
-def test_vayeishev_hook_fits_two_lines_after_font_shrink():
-    layout = compute_layout(720, 1280)
-    wrapped, fitted = fit_hook_overlay(VAYEISHEV_HOOK, layout)
-    lines = wrapped.split(r"\N")
-    assert 1 <= len(lines) <= HOOK_MAX_LINES
-    assert fitted.hook_font < layout.hook_font
-    assert fitted.hook_font >= 22
-    usable = fitted.usable_width()
-    for line in lines:
-        assert line_fits_width(line, fitted.hook_font, usable)
-        assert "sold" in wrapped or "pit" in wrapped
-    assert "brother" in wrapped and "sold" in wrapped
+def test_vayeishev_hook_stays_at_default_font_on_three_lines():
+    """The 55-character Vayeishev hook used to shrink to ~63% of the
+    default hook font (and looked tiny next to the captions) because
+    wrap used a conservative 0.62em/char budget on two lines. With
+    real Inter Bold widths and a 3-line cap it stays at the default
+    hook font — already close to the caption size."""
+    from src.inter_bold_widths import text_width_px
+    for width, height in ((720, 1280), (1080, 1920)):
+        layout = compute_layout(width, height)
+        wrapped, fitted = fit_hook_overlay(VAYEISHEV_HOOK, layout)
+        lines = wrapped.split(r"\N")
+        assert 2 <= len(lines) <= HOOK_MAX_LINES
+        assert fitted.hook_font == layout.hook_font
+        usable = fitted.usable_width()
+        gutter = (width - usable) / 2
+        assert gutter >= width * 0.05
+        for line in lines:
+            assert line_fits_width(line, fitted.hook_font, usable)
+            assert text_width_px(line, fitted.hook_font) <= usable
+        assert "brother" in wrapped and "sold" in wrapped
+
+
+def test_long_hook_shrinks_but_stays_near_the_caption_size():
+    """An 80-character hook (the admin maxLength) may shrink, but the
+    floor is 72% of the default hook font, not a 22px constant."""
+    hook = (
+        "They threw their own brother into a pit. Then sold him. "
+        "Over a coat and some dreams."
+    )
+    assert len(hook) >= 80
+    for width, height in ((720, 1280), (1080, 1920)):
+        layout = compute_layout(width, height)
+        wrapped, fitted = fit_hook_overlay(hook, layout)
+        lines = [ln for ln in wrapped.split(r"\N") if ln]
+        assert 1 <= len(lines) <= HOOK_MAX_LINES
+        assert fitted.hook_font >= int(round(layout.hook_font * 0.72))
+        # Still at least ~70% of the caption font, not the old ~60%.
+        assert fitted.hook_font / layout.caption_font >= 0.70
+        for line in lines:
+            assert line_fits_width(line, fitted.hook_font, layout.usable_width())
+
+
+def test_min_hook_font_scales_with_frame_size():
+    from src.on_screen_overlay import min_hook_font
+    small = min_hook_font(compute_layout(720, 1280))
+    large = min_hook_font(compute_layout(1080, 1920))
+    assert small == max(22, int(round(compute_layout(720, 1280).hook_font * 0.72)))
+    assert large > small
+    assert large == int(round(compute_layout(1080, 1920).hook_font * 0.72))
 
 
 def test_short_hook_keeps_the_default_font():

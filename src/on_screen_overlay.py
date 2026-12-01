@@ -38,6 +38,7 @@ from typing import Any, Sequence
 
 from src.caption_timing import normalize_word, script_text_for_captions, timed_script_words
 from src.face_detect import FaceBox, detect_face_in_clip
+from src.inter_bold_widths import text_width_px
 
 SAFE_TOP_FRAC = 0.14
 SAFE_BOTTOM_FRAC = 0.35  # measured from the bottom of the frame
@@ -66,13 +67,17 @@ KEEP_TOGETHER = (
 # Conservative average glyph width for Inter Bold, as a fraction of font
 # size. Used to wrap so lines cannot overflow the 9:16 frame.
 CHAR_WIDTH_FRAC = 0.62
-SIDE_GUTTER_FRAC = 0.08
-HOOK_MAX_LINES = 2
+# 6% a side: still inside the 5% "clear of the frame edge" test, and
+# generous enough for the 6px hook outline. Tighter than the old 8%
+# so a 3-line hook can stay at the default font.
+SIDE_GUTTER_FRAC = 0.06
+HOOK_MAX_LINES = 3
 CAPTION_MAX_LINES = 2
-# Floor when shrinking a long hook so it stays on-frame. At 22px, two
-# lines still hold an 80-character hook (the admin field's maxLength)
-# inside the 8% gutters of a 720x1280 frame.
+# Absolute floor (mostly for tiny preview frames). The real floor is
+# min_hook_font(layout) — 72% of the default hook size — so a long
+# hook at 1080x1920 cannot collapse to an unreadable 22px.
 MIN_HOOK_FONT = 22
+MIN_HOOK_FONT_FRAC = 0.72
 
 # Brand tokens (website/src/styles/tokens.css): brighter brass so it stays
 # readable on both the dark dojo and a bright outdoor sky, with the same
@@ -106,6 +111,7 @@ class OverlayLayout:
     caption_outline: int = CAPTION_OUTLINE
     hook_placement: str = "above"  # "above" | "below"
     hook_window_caption_cy: int | None = None
+    hook_lines: int = HOOK_MAX_LINES
 
     @property
     def cx(self) -> int:
@@ -195,9 +201,9 @@ def _text_box(cy: int, font_size: int, outline: int, lines: int, video_w: int, r
     )
 
 
-def hook_box(layout: OverlayLayout, lines: int = HOOK_MAX_LINES) -> TextBox:
+def hook_box(layout: OverlayLayout, lines: int | None = None) -> TextBox:
     """Hook box: top-aligned at layout.hook_top (above or below, per placement)."""
-    lines = max(1, min(int(lines), HOOK_MAX_LINES))
+    lines = max(1, min(int(lines if lines is not None else layout.hook_lines), HOOK_MAX_LINES))
     block = int(round(layout.hook_font * LINE_HEIGHT * lines)) + 2 * layout.hook_outline
     gutter = int(round(layout.video_w * SIDE_GUTTER_FRAC))
     return TextBox(
@@ -222,7 +228,7 @@ def caption_box(layout: OverlayLayout, lines: int = 2) -> TextBox:
 
 
 def _assert_layout_in_safe_zone(layout: OverlayLayout) -> None:
-    hook = hook_box(layout, HOOK_MAX_LINES)
+    hook = hook_box(layout)
     cap = caption_box(layout, CAPTION_MAX_LINES)
     boxes = [hook, cap]
     if layout.hook_window_caption_cy is not None:
@@ -283,6 +289,7 @@ def adapt_overlay_layout(
             hook_cy=preferred_top + block // 2,
             hook_placement="above",
             hook_window_caption_cy=None,
+            hook_lines=hook_lines,
         )
     if face is not None:
         # Clear the detected hairline (YuNet box top). A kippah may sit
@@ -300,6 +307,7 @@ def adapt_overlay_layout(
                 hook_cy=hook_top + block // 2,
                 hook_placement="above",
                 hook_window_caption_cy=None,
+                hook_lines=hook_lines,
             )
     hook_bottom = layout.safe_bottom
     hook_top = hook_bottom - block
@@ -331,6 +339,7 @@ def adapt_overlay_layout(
         hook_cy=int(hook_top) + block // 2,
         hook_placement="below",
         hook_window_caption_cy=int(cap_cy),
+        hook_lines=hook_lines,
     )
     _assert_layout_in_safe_zone(adapted)
     return adapted
@@ -737,9 +746,41 @@ def wrap_cue_text(
     return r"\N".join(" ".join(part) for part in lines if part)
 
 
+def min_hook_font(layout: OverlayLayout) -> int:
+    """Smallest hook font we'll shrink to on this frame size."""
+    return max(MIN_HOOK_FONT, int(round(layout.hook_font * MIN_HOOK_FONT_FRAC)))
+
+
 def line_fits_width(line: str, font_size: int, usable_width: int) -> bool:
-    """True if the estimated Inter Bold width stays inside the gutters."""
-    return len(line) * font_size * CHAR_WIDTH_FRAC <= usable_width + 1
+    """True if the Inter Bold advance-sum stays inside the usable width."""
+    return text_width_px(line, font_size) <= usable_width + 1
+
+
+def wrap_cue_text_to_width(
+    text: str,
+    font_size: int,
+    usable_width: int,
+) -> str:
+    """Wrap hook text so each line's Inter Bold width stays in the gutters.
+
+    Unlike wrap_cue_text (character budget, for spoken captions), this
+    uses real glyph advances so a line of narrow letters can carry more
+    than a line of W/M without overflowing.
+    """
+    words = tokenize_for_wrap(text)
+    if not words:
+        return ""
+    compact = " ".join(words)
+    if line_fits_width(compact, font_size, usable_width):
+        return compact
+    lines: list[list[str]] = [[]]
+    for word in words:
+        trial = (" ".join(lines[-1] + [word])).strip() if lines[-1] else word
+        if lines[-1] and not line_fits_width(trial, font_size, usable_width):
+            lines.append([word])
+        else:
+            lines[-1].append(word)
+    return r"\N".join(" ".join(part) for part in lines if part)
 
 
 def hook_text_fits(
@@ -749,12 +790,9 @@ def hook_text_fits(
     max_lines: int = HOOK_MAX_LINES,
 ) -> tuple[bool, str]:
     compact = " ".join(tokenize_for_wrap(text))
-    # Prefer a single line when the actual (estimated) width fits, even
-    # if the conservative char budget would wrap it.
     if compact and line_fits_width(compact, font_size, usable_width):
         return True, compact
-    max_chars = max_chars_for_font(usable_width, font_size)
-    wrapped = wrap_cue_text(text, max_chars=max_chars, max_lines=max_lines)
+    wrapped = wrap_cue_text_to_width(text, font_size, usable_width)
     lines = [ln for ln in wrapped.split(r"\N") if ln]
     fits = (
         1 <= len(lines) <= max_lines
@@ -763,25 +801,61 @@ def hook_text_fits(
     return fits, wrapped
 
 
-def fit_hook_overlay(text: str, layout: OverlayLayout) -> tuple[str, OverlayLayout]:
-    """Wrap the hook and shrink its font until every line stays on-frame."""
+def hook_block_fits_face(
+    layout: OverlayLayout,
+    face: FaceBox | None,
+    *,
+    font: int,
+    hook_lines: int,
+) -> bool:
+    """True if a hook of this font and line count can clear the face in-zone."""
+    hook_lines = max(1, min(int(hook_lines), HOOK_MAX_LINES))
+    block = int(round(font * LINE_HEIGHT * hook_lines)) + 2 * layout.hook_outline
+    gap = max(8, layout.hook_outline)
+    if layout.safe_top + block > layout.safe_bottom:
+        return False
+    if face is None:
+        return True
+    if layout.safe_top + block + 4 <= face.top:
+        return True
+    return int(round(face.bottom)) + gap + block <= layout.safe_bottom
+
+
+def fit_hook_overlay(
+    text: str,
+    layout: OverlayLayout,
+    *,
+    face: FaceBox | None = None,
+) -> tuple[str, OverlayLayout]:
+    """Wrap the hook and shrink its font until every line stays on-frame.
+
+    Prefers the default hook font (already close to the caption size). A
+    long hook is allowed up to three lines before the font shrinks, and
+    the floor is min_hook_font(layout) so 1080p never collapses to 22px.
+    When a face is given, the font may shrink further so the block can
+    sit above the head or below the chin inside the safe zone.
+    """
     text = " ".join(tokenize_for_wrap(text))
     if not text:
         return "", layout
     usable = layout.usable_width()
+    floor = min_hook_font(layout)
     font = layout.hook_font
-    while font >= MIN_HOOK_FONT:
+    wrapped = text
+    while font >= floor:
         fits, wrapped = hook_text_fits(text, font, usable, HOOK_MAX_LINES)
-        if fits:
+        hook_lines = wrapped.count(r"\N") + 1 if wrapped else 1
+        if fits and hook_block_fits_face(
+            layout, face, font=font, hook_lines=hook_lines,
+        ):
             if font == layout.hook_font:
                 return wrapped, layout
             return wrapped, replace(layout, hook_font=font)
         font -= 1
-    max_chars = max_chars_for_font(usable, MIN_HOOK_FONT)
-    wrapped = wrap_cue_text(
-        text, max_chars=max_chars, max_lines=HOOK_MAX_LINES,
-    )
-    return wrapped, replace(layout, hook_font=MIN_HOOK_FONT)
+    fits, wrapped = hook_text_fits(text, floor, usable, HOOK_MAX_LINES)
+    if not fits:
+        wrapped = wrap_cue_text_to_width(text, floor, usable)
+    return wrapped, replace(layout, hook_font=floor)
 
 
 def escape_ass_text(text: str) -> str:
@@ -915,7 +989,7 @@ def burn_overlay_on_mp4(
 ) -> Path:
     layout = compute_layout(video_w, video_h)
     if hook:
-        _hook_wrapped, layout = fit_hook_overlay(hook["text"], layout)
+        _hook_wrapped, layout = fit_hook_overlay(hook["text"], layout, face=face)
         hook_lines = (_hook_wrapped.count(r"\N") + 1) if _hook_wrapped else 1
         layout = adapt_overlay_layout(layout, face, hook_lines=hook_lines)
     font = resolve_font_path(font_path)

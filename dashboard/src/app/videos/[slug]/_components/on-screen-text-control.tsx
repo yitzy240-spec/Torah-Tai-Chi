@@ -139,7 +139,7 @@ export function OnScreenTextControl({
         {hookLikelyOverflowsFrame(hook) && (
           <p style={{ fontSize: 12, color: 'var(--ink-600)', margin: '0 0 12px', lineHeight: 1.45 }}>
             This hook is long. It will be shrunk so the words stay on
-            screen, but a shorter line (about 36 characters) reads better.
+            screen. Around 54 characters usually stays at full size.
           </p>
         )}
 
