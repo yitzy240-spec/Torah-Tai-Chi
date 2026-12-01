@@ -12,6 +12,7 @@
 import { NextResponse } from 'next/server';
 import { createServiceClient } from '@/lib/supabase/service';
 import { getAccessToken } from '@/lib/youtube';
+import { repairVayeshevYouTubeThumbnail } from '@/lib/youtube-thumbnail-fix';
 
 const CRON_SECRET = process.env.CRON_SECRET;
 const VIDEOS_ENDPOINT = 'https://www.googleapis.com/youtube/v3/videos';
@@ -44,6 +45,9 @@ export async function GET(request: Request) {
   if (auth !== `Bearer ${CRON_SECRET}`) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
+
+  // One-time repair of the Vayeshev Short's thumbnail (idempotent, non-fatal).
+  await repairVayeshevYouTubeThumbnail().catch(() => undefined);
 
   const admin = createServiceClient();
   const { data: pending, error } = await admin
