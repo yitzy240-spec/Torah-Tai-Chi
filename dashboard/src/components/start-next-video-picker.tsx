@@ -679,7 +679,7 @@ export function StartNextVideoPicker({
               Upcoming holiday
             </div>
             <div style={cardTitle}>{upcomingHoliday.name}</div>
-            <div style={{ ...cardSub, color: 'var(--cedar-600)' }}>Special occasion video</div>
+            <div style={{ ...cardSub, color: 'var(--cedar-600)' }}>Video for the holiday</div>
             <div style={{ ...ctaBtn, color: 'var(--cedar-700)' }}>
               {activeCard === 'holiday' ? 'Starting…' : 'Start scripting →'}
             </div>
