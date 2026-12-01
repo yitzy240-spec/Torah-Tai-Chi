@@ -59,6 +59,7 @@ export {
   _resetUnresolvedHebcalNamesForTest,
 } from './hebcal-slug';
 import { resolveParshaSlug } from './hebcal-slug';
+import { isoDay, holidayDisplayName } from './hebcal-holiday';
 
 function combinedPartner(title: string): string | undefined {
   if (!title.includes("-")) return undefined;
@@ -198,15 +199,16 @@ async function _fetchUpcomingHolidays(daysAhead: number): Promise<UpcomingHolida
     const out: UpcomingHoliday[] = [];
     for (const item of items) {
       if (item.category !== "holiday") continue;
-      if (item.date < today || item.date > cutoff) continue;
+      const day = isoDay(item.date);
+      if (day < today || day > cutoff) continue;
       const slug = holidaySlugFor(item.title);
       if (!slug || seen.has(slug)) continue;
       seen.add(slug);
       out.push({
         slug,
-        name: item.title.replace(/^Erev\s+/, ""),
+        name: holidayDisplayName(item.title),
         hebrew: item.hebrew ?? "",
-        date: item.date,
+        date: day,
       });
     }
     out.sort((a, b) => a.date.localeCompare(b.date));
@@ -219,6 +221,6 @@ async function _fetchUpcomingHolidays(daysAhead: number): Promise<UpcomingHolida
 /** Fetch upcoming holidays within the next N days. Cached 1 hour. */
 export const getUpcomingHolidays = unstable_cache(
   async (daysAhead = 180): Promise<UpcomingHoliday[]> => _fetchUpcomingHolidays(daysAhead),
-  ["hebcal-upcoming-holidays-v1"],
+  ["hebcal-upcoming-holidays-v2"],
   { revalidate: 3600 }
 );
