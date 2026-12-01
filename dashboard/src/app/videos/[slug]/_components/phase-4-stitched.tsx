@@ -38,6 +38,8 @@ interface Props {
   burnOnScreenText: boolean;
   onAdvance: () => void;
   onBack: () => void;
+  /** Operator is editing the published video; re-stitch updates the live file. */
+  editingLive?: boolean;
 }
 
 /**
@@ -80,6 +82,7 @@ export function Phase4Stitched({
   burnOnScreenText,
   onAdvance,
   onBack,
+  editingLive,
 }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const router = useRouter();
@@ -254,6 +257,27 @@ export function Phase4Stitched({
 
   return (
     <section>
+      {editingLive && (
+        <div
+          role="status"
+          style={{
+            maxWidth: 360,
+            margin: '0 auto 14px',
+            padding: '12px 14px',
+            background: 'var(--linen-50)',
+            border: '1px solid var(--navy-700)',
+            borderRadius: 10,
+            fontSize: 13,
+            lineHeight: 1.45,
+            color: 'var(--ink-800)',
+          }}
+        >
+          You are editing the live video. Saving on-screen text or
+          transitions re-stitches in place and updates what is on
+          torahtaichi.com immediately. No clips are re-rendered, and
+          you do not need to publish again.
+        </div>
+      )}
       {/* 9:16 vertical player wrapped so it stays phone-shaped on
           desktop. Without maxWidth, width:100% + aspect-ratio 9/16
           rendered a viewport-spanning vertical column the operator
@@ -388,6 +412,7 @@ export function Phase4Stitched({
           enabled={burnOnScreenText}
           cutOverrides={cutOverrides}
           onRestitchStart={startRestitch}
+          editingLive={editingLive}
         />
       </div>
 
@@ -418,7 +443,7 @@ export function Phase4Stitched({
             cursor: 'pointer',
           }}
         >
-          Continue to posting →
+          {editingLive ? 'Back to live page →' : 'Continue to posting →'}
         </button>
         <div style={{ textAlign: 'center', marginTop: 8 }}>
           <button

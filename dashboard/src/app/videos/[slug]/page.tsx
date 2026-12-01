@@ -16,6 +16,7 @@ import { Suspense } from 'react';
 import { notFound, redirect } from 'next/navigation';
 import { triggerPlanOnly } from '@/app/actions/video-page/trigger-plan-only';
 import type { DraftPhase } from '@/lib/page-state';
+import { editablePhase4Target } from '@/lib/page-state';
 import { fetchPageShellData } from './_data/shell-data';
 import { createClient } from '@/lib/supabase/server';
 import { getPhase1Props, shouldStartNewPlan, countRenderedClips, scriptTextsDiffer } from './_data/phase-1-data';
@@ -124,7 +125,7 @@ async function PhaseBody({
   statePhase: ShellData['statePhase'];
   startPlan: boolean;
   startPlanScriptId: string | null;
-  /** ?edit=live — the live page's "Edit clips": Phase 2 on the live video's plan. */
+  /** ?edit=live — live page "Edit clips" / "Edit on-screen text": open the published video. */
   editLive: boolean;
 }) {
   // -------------------------------------------------------------------------
@@ -410,7 +411,13 @@ async function PhaseBody({
     const props = await getPhase2Props(parsha.slug, draftJobId, clipPlanId);
     return (
       <PhaseErrorBoundary phaseLabel="Phase 2 (plan review)" parshaSlug={parsha.slug}>
-        <Phase2PlanReviewConnected {...props} />
+        <Phase2PlanReviewConnected
+          editingLive={
+            editLive
+            || state.kind === 'live-at-rest'
+          }
+          {...props}
+        />
       </PhaseErrorBoundary>
     );
   }
@@ -428,18 +435,27 @@ async function PhaseBody({
       state.kind === 'draft-in-progress' || state.kind === 'live-and-draft'
         ? state.draftJobId
         : null;
-    const draftJobForState = jobsForState.find((jj) => jj.id === draftJobId);
-    const draftVideoId = draftJobForState?.videoId ?? null;
-    const clipPlanId = draftJobForState?.clipPlanId ?? null;
+    const liveVideoId =
+      state.kind === 'live-at-rest' || state.kind === 'live-and-draft'
+        ? state.liveVideoId
+        : null;
+    const target = editablePhase4Target({
+      kind: state.kind,
+      draftJobId,
+      liveVideoId,
+      videos: videosForState,
+      jobs: jobsForState,
+      editLive,
+    });
+    const editingLive = Boolean(target && liveVideoId && target.videoId === liveVideoId);
 
-    // Same publish-races-state guard as Phase 5. If the user just went
-    // live and there's no remaining draft video, fall through to the
-    // live-at-rest page rather than dead-end on "Stitching in progress…".
-    if (state.kind === 'live-and-draft' && !draftVideoId) {
+    // Same publish-races-state guard as Phase 5, but skip it when ?edit=live
+    // is opening the published video itself (there may be no draft compose).
+    if (state.kind === 'live-and-draft' && !editingLive && !target) {
       redirect(`/videos/${parsha.slug}`);
     }
 
-    if (!draftJobId || !draftVideoId) {
+    if (!target) {
       return (
         <PhaseErrorBoundary phaseLabel="Phase 4 (stitched video)" parshaSlug={parsha.slug}>
           <p style={{ color: 'var(--ink-500)' }}>
@@ -449,10 +465,14 @@ async function PhaseBody({
       );
     }
 
-    const props = await getPhase4Props(draftJobId, draftVideoId, clipPlanId);
+    const props = await getPhase4Props(target.jobId, target.videoId, target.clipPlanId);
     return (
       <PhaseErrorBoundary phaseLabel="Phase 4 (stitched video)" parshaSlug={parsha.slug}>
-        <Phase4StitchedConnected parshaSlug={parsha.slug} {...props} />
+        <Phase4StitchedConnected
+          parshaSlug={parsha.slug}
+          editingLive={editingLive}
+          {...props}
+        />
       </PhaseErrorBoundary>
     );
   }
@@ -588,7 +608,7 @@ export default async function VideoDetailPageNew({ params, searchParams }: PageP
   // 2. Any ?phase=3 URL (back buttons, bookmarks, stepper links) now
   // redirects to ?phase=2, the canonical full editor.
   if (Number(sp.phase) === 3) {
-    redirect(`/videos/${slug}?phase=2`);
+    redirect(`/videos/${slug}?phase=2${sp.edit === 'live' ? '&edit=live' : ''}`);
   }
   const phaseParam =
     Number.isInteger(Number(sp.phase)) &&
@@ -600,7 +620,7 @@ export default async function VideoDetailPageNew({ params, searchParams }: PageP
   const startPlanScriptId = typeof sp.script === 'string' ? sp.script : null;
   const editLive = sp.edit === 'live';
 
-  const shell = await fetchPageShellData(slug, continueParam, phaseParam);
+  const shell = await fetchPageShellData(slug, continueParam, phaseParam, editLive);
   if (!shell) notFound();
 
   const {

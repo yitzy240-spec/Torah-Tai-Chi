@@ -220,3 +220,79 @@ function phaseFor(
     return 2; // Plan exists (or being acted on)
   return 1; // Script only
 }
+
+
+/**
+ * Whether the per-phase draft editors (script / clips / stitch / post)
+ * should render, vs the live-at-rest landing.
+ *
+ * A published video with no draft is live-at-rest. The live page's
+ * "Edit clips" (?phase=2) and "Edit on-screen text" (?phase=4&edit=live)
+ * are the only ways into those editors without starting a new draft.
+ */
+export function showDraftViewFor(args: {
+  kind: PageState['kind'];
+  continueParam: boolean;
+  phaseParam: DraftPhase | null;
+  editLive?: boolean;
+}): boolean {
+  const { kind, continueParam, phaseParam, editLive = false } = args;
+  if (kind === 'draft-in-progress') return true;
+  if (kind === 'live-and-draft' && (continueParam || phaseParam !== null)) {
+    return true;
+  }
+  if (kind === 'live-at-rest' && phaseParam === 2) return true;
+  if (kind === 'live-at-rest' && phaseParam === 4 && editLive) return true;
+  return false;
+}
+
+export type Phase4Target = {
+  jobId: string;
+  videoId: string;
+  clipPlanId: string | null;
+};
+
+/**
+ * The compose job + video Phase 4 should open.
+ *
+ * ?edit=live (from the live page's "Edit on-screen text", or carried
+ * forward from "Edit clips") always means the LIVE published row, even
+ * if an unrelated draft exists. Otherwise the current draft's compose
+ * job, as before.
+ */
+export function editablePhase4Target(args: {
+  kind: PageState['kind'];
+  draftJobId: string | null;
+  liveVideoId: string | null;
+  videos: readonly { id: string; jobId: string }[];
+  jobs: readonly { id: string; videoId: string | null; clipPlanId: string | null }[];
+  editLive: boolean;
+}): Phase4Target | null {
+  const liveVideo = args.liveVideoId
+    ? args.videos.find((v) => v.id === args.liveVideoId)
+    : undefined;
+
+  if (args.editLive && liveVideo) {
+    const job = args.jobs.find((j) => j.id === liveVideo.jobId);
+    return {
+      jobId: liveVideo.jobId,
+      videoId: liveVideo.id,
+      clipPlanId: job?.clipPlanId ?? null,
+    };
+  }
+
+  if (args.draftJobId) {
+    const job = args.jobs.find((j) => j.id === args.draftJobId);
+    const videoId = job?.videoId ?? null;
+    if (job && videoId) {
+      return {
+        jobId: job.id,
+        videoId,
+        clipPlanId: job.clipPlanId ?? null,
+      };
+    }
+  }
+
+  return null;
+}
+

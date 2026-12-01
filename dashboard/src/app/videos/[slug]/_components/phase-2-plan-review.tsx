@@ -122,6 +122,8 @@ interface Props {
   refImageLibrary: RefImage[]; // server-fetched, passed in from page-new
   onAdvance: () => void; // called after triggering all clips
   onBack: () => void;
+  /** Opens the published video's stitch editor without starting a new compose. */
+  onEditLiveText?: () => void;
 }
 
 export function Phase2PlanReview({
@@ -138,6 +140,7 @@ export function Phase2PlanReview({
   refImageLibrary,
   onAdvance,
   onBack,
+  onEditLiveText,
 }: Props) {
   const [generating, setGenerating] = useState(false);
   // Tier state owned here so the picker + cost estimate + Generate handoff
@@ -468,6 +471,26 @@ export function Phase2PlanReview({
           >
             ← Back to script
           </button>
+          {onEditLiveText && (
+            <div>
+              <button
+                type="button"
+                onClick={onEditLiveText}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: 'var(--ink-500)',
+                  textDecoration: 'underline',
+                  fontSize: 13,
+                  cursor: 'pointer',
+                  minHeight: 44,
+                  padding: '0 8px',
+                }}
+              >
+                Edit on-screen text of the live video →
+              </button>
+            </div>
+          )}
         </div>
       </div>
 

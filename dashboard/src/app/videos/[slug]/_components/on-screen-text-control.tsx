@@ -16,6 +16,8 @@ interface Props {
   /** Current transition overrides, forwarded so a re-stitch does not drop them. */
   cutOverrides: Record<string, CutType>;
   onRestitchStart: () => void;
+  /** Re-stitch overwrites the published file on torahtaichi.com immediately. */
+  editingLive?: boolean;
 }
 
 const box: React.CSSProperties = {
@@ -35,7 +37,7 @@ const label: React.CSSProperties = {
 };
 
 export function OnScreenTextControl({
-  videoId, hookText, captionOverride, enabled, cutOverrides, onRestitchStart,
+  videoId, hookText, captionOverride, enabled, cutOverrides, onRestitchStart, editingLive,
 }: Props) {
   const [expanded, setExpanded] = useState(
     () => enabled || Boolean(hookText.trim() || captionOverride.trim()),
@@ -119,7 +121,9 @@ export function OnScreenTextControl({
           Burned onto the video after stitching, in the middle safe zone
           (away from app buttons and the caption bar). Nothing is written
           over the Follow / Subscribe end card. Re-stitching is free — no
-          new clip render.
+          new clip render.{editingLive
+            ? ' This updates the live video on torahtaichi.com immediately. You do not need to publish again.'
+            : ''}
         </p>
 
         <label style={label} htmlFor="hook-text">Hook line (first 3 seconds)</label>
@@ -179,7 +183,7 @@ export function OnScreenTextControl({
             opacity: busy ? 0.7 : 1,
           }}
         >
-          {busy ? 'Applying…' : 'Save and apply (re-stitch)'}
+          {busy ? 'Applying…' : editingLive ? 'Save and apply (updates the live video)' : 'Save and apply (re-stitch)'}
         </button>
       </div>
     </div>
