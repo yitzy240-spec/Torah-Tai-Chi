@@ -40,10 +40,19 @@ describe('hookLikelyOverflowsFrame', () => {
     assert.equal(hookLikelyOverflowsFrame('Why did Lavan run?'), false);
   });
 
-  it('flags the Vayeishev hook that ran off the frame', () => {
+  it('lets the 55-character Vayeishev hook stay at full size', () => {
     assert.equal(
       hookLikelyOverflowsFrame(
         'They threw their own brother into a pit. Then sold him.',
+      ),
+      false,
+    );
+  });
+
+  it('flags a hook longer than the full-size budget', () => {
+    assert.equal(
+      hookLikelyOverflowsFrame(
+        'They threw their own brother into a pit. Then sold him. Over a coat.',
       ),
       true,
     );

@@ -29,8 +29,9 @@ export function onScreenStitchPayload(fields: OnScreenTextFields): {
   };
 }
 
-/** Two lines at the default hook font on a 720×1280 frame (~18 chars each). */
-export const HOOK_SAFE_CHAR_BUDGET = 36;
+/** About three lines at the default hook font, using Inter Bold widths.
+ *  Shorter hooks stay at full size (already close to the caption font). */
+export const HOOK_SAFE_CHAR_BUDGET = 55;
 
 /** True when a hook is likely to need a smaller font to stay on frame. */
 export function hookLikelyOverflowsFrame(hookText: string): boolean {
