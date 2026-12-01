@@ -16,6 +16,7 @@ from src.on_screen_overlay import (
     group_words_into_cues,
     hook_box,
     hook_cue,
+    hook_match_tokens,
     polish_caption_cues,
     suppress_captions_during_hook,
 )
@@ -147,15 +148,29 @@ def test_pick_hero_face_ignores_tiny_side_boxes():
     assert pick_hero_face([leaf], 720, 1280) is None
 
 
+VAYEISHEV_SPEECH_HOOK = "They threw their own brother into a pit. Then sold him."
+VAYEISHEV_SHORT_HOOK = "They threw their own brother into a pit."
+VAYISHLACH_HOOK = "Can you lose a fight—and still win?"
+
+
+def test_hook_match_tokens_ignore_case_and_punctuation():
+    assert hook_match_tokens("Fight—and still win?") == ["fight", "and", "still", "win"]
+    assert hook_match_tokens("fight— and still win?") == ["fight", "and", "still", "win"]
+    assert hook_match_tokens("THEN SOLD HIM.") == ["then", "sold", "him"]
+
+
 def test_suppress_captions_during_hook_drops_cues_that_start_before_hook_end():
     # Real Vayishlach timings: hook speech ends at 2.68s, next sentence at 4.04s.
+    # Hook equals the first sentence, so the old "no double text" behavior holds.
     cues = [
         {"text": "Can you lose a", "start": 0.0, "end": 1.04},
         {"text": "fight— and still win?", "start": 1.04, "end": 2.68},
         {"text": "In this week's", "start": 4.04, "end": 4.74},
         {"text": "Torah portion,", "start": 4.74, "end": 5.42},
     ]
-    out = suppress_captions_during_hook(cues, hook_end=3.0)
+    out = suppress_captions_during_hook(
+        cues, hook_end=3.0, hook_text=VAYISHLACH_HOOK,
+    )
     assert [c["text"] for c in out] == ["In this week's", "Torah portion,"]
     assert out[0]["start"] == pytest.approx(4.04)
     assert out[0]["end"] == pytest.approx(4.74)
@@ -163,22 +178,29 @@ def test_suppress_captions_during_hook_drops_cues_that_start_before_hook_end():
     assert cues[0]["start"] == 0.0
 
 
-def test_suppress_captions_during_hook_drops_a_straddling_cue():
-    # A cue that starts in the hook window and ends after it is dropped
-    # whole, so we never flash a mid-phrase fragment at hook end.
+def test_suppress_captions_during_hook_keeps_tail_of_a_straddling_cue():
+    # Hook covers "still win?" only. The cue straddles 3s: drop the hook
+    # words that start in the window, keep "In this" at its even-split time
+    # (those words start after hook end, and would be kept even if not).
     cues = [
         {"text": "still win? In this", "start": 2.5, "end": 4.2},
         {"text": "week's Torah portion", "start": 4.2, "end": 5.5},
     ]
-    out = suppress_captions_during_hook(cues, hook_end=3.0)
-    assert [c["text"] for c in out] == ["week's Torah portion"]
-    assert out[0]["start"] == pytest.approx(4.2)
-    assert out[0]["end"] == pytest.approx(5.5)
+    out = suppress_captions_during_hook(
+        cues, hook_end=3.0, hook_text="still win?",
+    )
+    assert [c["text"] for c in out] == ["In this", "week's Torah portion"]
+    # 4 words even-split across 1.7s; "In this" are words 3-4.
+    assert out[0]["start"] == pytest.approx(2.5 + 2 * (4.2 - 2.5) / 4)
+    assert out[0]["end"] == pytest.approx(4.2)
+    assert out[1]["start"] == pytest.approx(4.2)
 
 
 def test_suppress_captions_keeps_a_cue_that_starts_exactly_at_hook_end():
     cues = [{"text": "In this week's", "start": 3.0, "end": 3.8}]
-    out = suppress_captions_during_hook(cues, hook_end=3.0)
+    out = suppress_captions_during_hook(
+        cues, hook_end=3.0, hook_text=VAYISHLACH_HOOK,
+    )
     assert len(out) == 1
     assert out[0]["text"] == "In this week's"
     assert out[0]["start"] == pytest.approx(3.0)
@@ -190,11 +212,125 @@ def test_suppress_captions_is_noop_without_a_hook():
         {"text": "Can you lose a", "start": 0.0, "end": 1.04},
         {"text": "fight— and still win?", "start": 1.04, "end": 2.68},
     ]
-    for hook_end in (None, 0.0, -1.0):
-        out = suppress_captions_during_hook(cues, hook_end=hook_end)
+    for hook_end, hook_text in (
+        (None, VAYISHLACH_HOOK),
+        (0.0, VAYISHLACH_HOOK),
+        (-1.0, VAYISHLACH_HOOK),
+        (3.0, ""),
+        (3.0, "   "),
+        (3.0, "???"),
+    ):
+        out = suppress_captions_during_hook(
+            cues, hook_end=hook_end, hook_text=hook_text,
+        )
         assert [c["text"] for c in out] == [c["text"] for c in cues]
         assert out[0]["start"] == pytest.approx(0.0)
         assert out[1]["end"] == pytest.approx(2.68)
+
+
+def test_shortened_hook_still_captions_the_uncovered_words():
+    # The Vayeishev bug: hook no longer includes "Then sold him.", but those
+    # spoken words fall inside the first 3s (or in a cue that starts there).
+    cues = [
+        {"text": "They threw their own brother into a pit.", "start": 0.0, "end": 2.4},
+        {"text": "Then sold him.", "start": 2.4, "end": 3.6},
+        {"text": "Over a coat -", "start": 3.6, "end": 5.0},
+    ]
+    out = suppress_captions_during_hook(
+        cues, hook_end=3.0, hook_text=VAYEISHEV_SHORT_HOOK,
+    )
+    assert [c["text"] for c in out] == ["Then sold him.", "Over a coat -"]
+    assert out[0]["start"] == pytest.approx(2.4)
+    assert out[0]["end"] == pytest.approx(3.6)
+    # The same speech with the full first-sentence hook hides "Then sold him."
+    # during the window, but keeps the tail of that cue after hook end.
+    full = suppress_captions_during_hook(
+        cues, hook_end=3.0, hook_text=VAYEISHEV_SPEECH_HOOK,
+    )
+    assert [c["text"] for c in full] == ["him.", "Over a coat -"]
+    # 3 words even-split 2.4-3.6; "him." is the last word, starting at 3.2.
+    assert full[0]["start"] == pytest.approx(3.2)
+    assert full[0]["end"] == pytest.approx(3.6)
+
+
+def test_shortened_hook_trims_a_partial_cue():
+    cues = [
+        {
+            "text": "They threw their own brother into a pit. Then sold him.",
+            "start": 0.0,
+            "end": 4.0,
+        },
+    ]
+    out = suppress_captions_during_hook(
+        cues, hook_end=3.0, hook_text=VAYEISHEV_SHORT_HOOK,
+    )
+    assert len(out) == 1
+    assert out[0]["text"] == "Then sold him."
+    # 11 words even-split over 4s; the short hook is the first 8.
+    assert out[0]["start"] == pytest.approx(8 * 4.0 / 11)
+    assert out[0]["end"] == pytest.approx(4.0)
+
+
+def test_unrelated_hook_does_not_drop_spoken_captions():
+    # Hook is a punchy question, not a prefix of the speech. Layout already
+    # keeps hook and captions in different regions, so both may show.
+    cues = [
+        {"text": "They threw their own brother into a pit.", "start": 0.0, "end": 2.4},
+        {"text": "Then sold him.", "start": 2.4, "end": 3.6},
+        {"text": "In this week's", "start": 4.04, "end": 4.74},
+    ]
+    out = suppress_captions_during_hook(
+        cues, hook_end=3.0, hook_text=VAYISHLACH_HOOK,
+    )
+    assert [c["text"] for c in out] == [c["text"] for c in cues]
+    assert out[0]["start"] == pytest.approx(0.0)
+    assert out[1]["end"] == pytest.approx(3.6)
+
+
+def test_hook_words_in_a_different_order_are_not_stripped_as_a_bag():
+    # A naive "any word that appears in the hook" rule would eat "a" / "him"
+    # out of the spoken opening. Order matters: this hook is not a prefix.
+    cues = [
+        {"text": "They threw their own brother into a pit.", "start": 0.0, "end": 2.4},
+        {"text": "Then sold him.", "start": 2.4, "end": 3.6},
+    ]
+    out = suppress_captions_during_hook(
+        cues,
+        hook_end=3.0,
+        hook_text="Sold him then they threw him in a pit.",
+    )
+    assert [c["text"] for c in out] == [c["text"] for c in cues]
+
+
+def test_repeated_hook_words_are_consumed_once_each():
+    cues = [
+        {"text": "The pit, the pit, the plan", "start": 0.0, "end": 3.0},
+        {"text": "comes next", "start": 3.0, "end": 4.0},
+    ]
+    out = suppress_captions_during_hook(
+        cues, hook_end=3.0, hook_text="The pit, the pit",
+    )
+    assert len(out) == 2
+    assert out[0]["text"] == "the plan"
+    # 6 words even-split over 3s; first 4 consumed, "the plan" starts at 2.0.
+    assert out[0]["start"] == pytest.approx(2.0)
+    assert out[0]["end"] == pytest.approx(3.0)
+    assert out[1]["text"] == "comes next"
+
+
+def test_captions_after_hook_end_are_unchanged_even_if_they_repeat_hook_words():
+    cues = [
+        {"text": "They threw their own brother into a pit.", "start": 0.0, "end": 2.5},
+        {"text": "They threw their own brother into a pit.", "start": 3.0, "end": 5.0},
+    ]
+    out = suppress_captions_during_hook(
+        cues, hook_end=3.0, hook_text=VAYEISHEV_SHORT_HOOK,
+    )
+    assert [c["text"] for c in out] == [
+        "They threw their own brother into a pit.",
+    ]
+    assert out[0]["start"] == pytest.approx(3.0)
+    assert out[0]["end"] == pytest.approx(5.0)
 
 
 def _caption_dialogue_times(ass: str) -> list[tuple[str, str, str]]:
