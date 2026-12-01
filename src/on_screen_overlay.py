@@ -17,8 +17,10 @@ This module:
   * puts a short hook (first ~3s) that clears the face: above the head
     when there is room under the 14% safe line, otherwise in the
     lower-middle safe zone
-  * while the hook is on screen, spoken captions are suppressed so the
-    same words are not shown twice; they resume at hook end
+  * while the hook is on screen, spoken caption words that repeat the
+    hook are suppressed so the same words are not shown twice; spoken
+    words the hook no longer covers stay captioned; full captions resume
+    at hook end
   * keeps phrases like "Tai Chi" / "Torah Tai Chi" together, merges
     one-word tails, and holds each cue on screen for at least ~0.4s
   * uses bundled Inter Bold with a thick black outline (hook in brand gold)
@@ -653,25 +655,98 @@ def _clip_cues_to_content(
     return out
 
 
+def hook_match_tokens(text: str) -> list[str]:
+    """Case- and punctuation-insensitive word tokens for hook/caption matching.
+
+    "fight—and" and "fight— and" both become ("fight", "and"), so a hook
+    line and the spoken captions still line up after typographic edits.
+    """
+    tokens: list[str] = []
+    for part in re.split(r"[^A-Za-z0-9]+", text or ""):
+        key = normalize_word(part)
+        if key:
+            tokens.append(key)
+    return tokens
+
+
 def suppress_captions_during_hook(
     cues: Sequence[dict[str, Any]],
     hook_end: float | None,
+    hook_text: str = "",
 ) -> list[dict[str, Any]]:
-    """Drop caption cues that start while the hook is still on screen.
+    """Hide caption words the hook already shows, only while it is on screen.
 
-    Simple time-window rule, not text matching: if a hook is shown, any
-    cue whose start is before hook_end is omitted, including a cue that
-    straddles the boundary. Starting that cue at hook_end would flash
-    the same words (or a mid-phrase fragment) just as the gold hook
-    disappears. Cues that begin at or after hook_end are unchanged.
-    With no hook (hook_end is None or <= 0), the cues are returned as-is.
+    The hook and the spoken captions sit in different parts of the safe
+    zone (layout already prevents the boxes overlapping). #38 dropped
+    every cue that started in the first 3s so the *same words* would not
+    appear twice (Yonah, Vayishlach). That time-window also deleted
+    spoken words the hook no longer contains after an edit.
+
+    This keeps that content rule, but matches words instead of dropping
+    the whole window:
+
+    * Hook tokens are consumed in order from the start of the spoken
+      captions (case/punctuation-insensitive). A shortened hook that
+      is a prefix of the speech keeps the remainder, at the remaining
+      words' times (even split across the original cue if needed).
+    * A cue is omitted only when every word in it is consumed. Words
+      after hook_end are never consumed, so a cue that straddles the
+      3s boundary can keep its tail.
+    * If the hook is empty, or its first token is not a prefix of the
+      speech (an unrelated line, or the same words in a different
+      order), nothing is dropped — two different texts on screen is
+      allowed.
+    * Repeated hook words are consumed one occurrence at a time.
     """
     if hook_end is None or hook_end <= 0:
         return [dict(cue) for cue in cues]
+    hook_tokens = hook_match_tokens(hook_text)
+    if not hook_tokens:
+        return [dict(cue) for cue in cues]
+
+    remaining = list(hook_tokens)
+    consuming = True
     kept: list[dict[str, Any]] = []
     for cue in cues:
-        if float(cue["start"]) + 1e-9 >= float(hook_end):
+        start = float(cue["start"])
+        end = float(cue["end"])
+        # Cues that begin at or after hook end are never trimmed.
+        if start + 1e-9 >= float(hook_end) or not consuming or not remaining:
             kept.append(dict(cue))
+            continue
+        timed = even_word_timings(str(cue.get("text") or ""), start, end)
+        if not timed:
+            kept.append(dict(cue))
+            continue
+        kept_words: list[dict[str, Any]] = []
+        for word in timed:
+            tokens = hook_match_tokens(word["word"])
+            in_window = float(word["start"]) + 1e-9 < float(hook_end)
+            if (
+                consuming
+                and remaining
+                and in_window
+                and tokens
+                and remaining[: len(tokens)] == tokens
+            ):
+                del remaining[: len(tokens)]
+                continue
+            if tokens and consuming and in_window and remaining:
+                # First mismatch: this is not (or is no longer) a hook
+                # prefix. Keep the rest of the stream, including later
+                # words that happen to also appear in the hook.
+                consuming = False
+            if not in_window:
+                consuming = False
+            kept_words.append(word)
+        if not kept_words:
+            continue
+        kept.append({
+            **cue,
+            "text": " ".join(w["word"] for w in kept_words),
+            "start": float(kept_words[0]["start"]),
+            "end": float(kept_words[-1]["end"]),
+        })
     return kept
 
 
@@ -937,7 +1012,10 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     lines: list[str] = [header.rstrip("\n")]
     hook_end = float(hook["end"]) if hook else None
-    caption_cues = suppress_captions_during_hook(caption_cues, hook_end)
+    hook_text = str(hook.get("text") or "") if hook else ""
+    caption_cues = suppress_captions_during_hook(
+        caption_cues, hook_end, hook_text=hook_text,
+    )
     if hook:
         hook_text, hook_layout = fit_hook_overlay(hook["text"], layout)
         hook_text = escape_ass_text(hook_text)

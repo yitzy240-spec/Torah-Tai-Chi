@@ -446,10 +446,13 @@ def test_burn_overlay_ffmpeg_keeps_audio_and_writes_mp4(tmp_path):
     assert "Style: Caption,Inter," in ass
     assert r"\pos(360," in ass  # centered in the 720-wide safe zone
     assert "Why did" in ass and "Lavan" in ass and "run?" in ass
-    assert "Lavan" in ass
-    # Spoken captions must not overlap the 3s hook window.
-    for line in ass.splitlines():
-        if not line.startswith("Dialogue:") or ",Caption," not in line:
-            continue
-        start = line.split(",", 9)[1]
-        assert start >= "0:00:03.00", line
+    # Hook is not a prefix of the spoken line, so the spoken captions stay
+    # (they sit in a different region of the frame than the gold hook).
+    assert "Leah" in ass
+    cap_starts = [
+        line.split(",", 9)[1]
+        for line in ass.splitlines()
+        if line.startswith("Dialogue:") and ",Caption," in line
+    ]
+    assert cap_starts, "expected spoken caption events"
+    assert any(start < "0:00:03.00" for start in cap_starts)
