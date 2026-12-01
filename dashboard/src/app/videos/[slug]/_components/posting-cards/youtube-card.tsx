@@ -214,6 +214,9 @@ export function YouTubeCard({
           placeholder="Torah, Tai Chi, Shorts"
           style={{ width: '100%', minHeight: 44, padding: '8px 10px', fontSize: 16, border: '1px solid var(--ink-100)', borderRadius: 6, boxSizing: 'border-box', fontFamily: 'inherit' }}
         />
+        <div style={{ fontSize: 11, color: 'var(--ink-500)', marginTop: 4 }}>
+          YouTube counts about 500 characters of tags, including commas and quotes around multi-word tags. Put the most important tags first.
+        </div>
       </div>
 
       {videoMp4Url && (

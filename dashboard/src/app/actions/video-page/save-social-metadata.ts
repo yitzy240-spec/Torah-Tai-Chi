@@ -8,6 +8,7 @@ import { createClient } from '@/lib/supabase/server';
 import { createServiceClient } from '@/lib/supabase/service';
 import { getCanonicalClipPlan } from '@/lib/clip-plan';
 import { revalidatePath } from 'next/cache';
+import { sanitizeYoutubeTags } from '@/lib/youtube-tags';
 
 export async function saveSocialMetadata(
   jobId: string,
@@ -27,7 +28,7 @@ export async function saveSocialMetadata(
 
   const update: Record<string, unknown> = {};
   if (patch.social_metadata !== undefined) update.social_metadata = patch.social_metadata;
-  if (patch.youtube_tags !== undefined) update.youtube_tags = patch.youtube_tags;
+  if (patch.youtube_tags !== undefined) update.youtube_tags = sanitizeYoutubeTags(patch.youtube_tags);
 
   if (Object.keys(update).length === 0) return;
 

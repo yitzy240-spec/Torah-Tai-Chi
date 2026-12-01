@@ -27,6 +27,7 @@ import {
   BLOCKING_POST_STATUSES,
   duplicatePostMessage,
 } from '@/lib/post-guard';
+import { DEFAULT_YOUTUBE_TAGS, sanitizeYoutubeTags } from '@/lib/youtube-tags';
 
 function actorForPlatform(platform: Platform): EventActor {
   return platform === 'youtube' ? 'youtube' : 'buffer';
@@ -451,9 +452,11 @@ export async function autoPost(args: AutoPostArgs): Promise<AutoPostResult> {
       //     videos.thumb_path when not provided. Before this passthrough
       //     the custom thumbnail was uploaded to storage but never used.
       //   youtubeTags (from clip_plans.youtube_tags): operator-edited tag
-      //     list. Falls back to ['Torah','Tai Chi','Shorts'] when the
-      //     operator hasn't customized — preserves the historic default
-      //     for any video predating the editable-tags UI.
+      //     list. Falls back to DEFAULT_YOUTUBE_TAGS when the operator
+      //     hasn't customized — preserves the historic default for any
+      //     video predating the editable-tags UI. Always sanitized so a
+      //     long list cannot exceed YouTube's 500-character tag budget
+      //     (Vayeishev 2026-12-01 was rejected as invalidTags at 620).
       // Duplicate-post guard for YouTube (same video+platform rule).
       const existingYt = await findExistingBlockingPost(supabase, args.videoId, 'youtube');
       if (existingYt) {
@@ -478,9 +481,11 @@ export async function autoPost(args: AutoPostArgs): Promise<AutoPostResult> {
           // shareNow → public immediately (no publishAt); otherwise private + scheduled
           publishAt: args.shareNow ? undefined : args.scheduledAt,
           thumbnailUrl: args.youtubeThumbnailUrl ?? thumbUrl,
-          tags: (youtubeTags && youtubeTags.length > 0)
-            ? youtubeTags
-            : ['Torah', 'Tai Chi', 'Shorts'],
+          tags: sanitizeYoutubeTags(
+            (youtubeTags && youtubeTags.length > 0)
+              ? youtubeTags
+              : DEFAULT_YOUTUBE_TAGS,
+          ),
         }));
 
         const youtubeUrl = `https://youtube.com/shorts/${ytVideo.id}`;
