@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { restitchVideo } from '@/app/actions/restitch-video';
 import { saveOnScreenText } from '@/app/actions/video-page/save-on-screen-text';
-import { defaultBurnOnScreenText, type OnScreenTextFields } from '@/lib/on-screen-text';
+import { defaultBurnOnScreenText, hookLikelyOverflowsFrame, type OnScreenTextFields } from '@/lib/on-screen-text';
 import type { CutType } from '../_data/phase-4-data';
 
 interface Props {
@@ -130,8 +130,14 @@ export function OnScreenTextControl({
           maxLength={80}
           placeholder="e.g. Why did Lavan run?"
           onChange={(e) => onHookChange(e.target.value)}
-          style={{ ...field, marginBottom: 12 }}
+          style={{ ...field, marginBottom: hookLikelyOverflowsFrame(hook) ? 6 : 12 }}
         />
+        {hookLikelyOverflowsFrame(hook) && (
+          <p style={{ fontSize: 12, color: 'var(--ink-600)', margin: '0 0 12px', lineHeight: 1.45 }}>
+            This hook is long. It will be shrunk so the words stay on
+            screen, but a shorter line (about 36 characters) reads better.
+          </p>
+        )}
 
         <label style={label} htmlFor="caption-override">
           Caption override (optional)

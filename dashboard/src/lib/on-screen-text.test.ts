@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { defaultBurnOnScreenText, onScreenStitchPayload } from './on-screen-text.ts';
+import { defaultBurnOnScreenText, hookLikelyOverflowsFrame, onScreenStitchPayload } from './on-screen-text.ts';
 
 describe('defaultBurnOnScreenText', () => {
   it('is off when hook and override are empty', () => {
@@ -33,3 +33,20 @@ describe('onScreenStitchPayload', () => {
     );
   });
 });
+
+describe('hookLikelyOverflowsFrame', () => {
+  it('allows a short punchy hook', () => {
+    assert.equal(hookLikelyOverflowsFrame('How did this happen?'), false);
+    assert.equal(hookLikelyOverflowsFrame('Why did Lavan run?'), false);
+  });
+
+  it('flags the Vayeishev hook that ran off the frame', () => {
+    assert.equal(
+      hookLikelyOverflowsFrame(
+        'They threw their own brother into a pit. Then sold him.',
+      ),
+      true,
+    );
+  });
+});
+
