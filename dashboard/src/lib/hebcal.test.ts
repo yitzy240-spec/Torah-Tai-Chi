@@ -110,3 +110,22 @@ test('hebcal: repeated unmapped titles only recorded once (no log spam)', () => 
 test('cleanup: restore console.error', () => {
   console.error = originalConsoleError;
 });
+
+test('isoDay strips the clock time Hebcal adds to Chanukah candle dates', async () => {
+  const { isoDay } = await import('./hebcal-holiday.ts');
+  assert.equal(isoDay('2026-12-04T16:10:00-05:00'), '2026-12-04');
+  assert.equal(isoDay('2026-12-12'), '2026-12-12');
+  const days = Math.round(
+    (new Date(isoDay('2026-12-04T16:10:00-05:00') + 'T12:00:00').getTime() -
+      new Date('2026-12-01T12:00:00').getTime()) / 86400000,
+  );
+  assert.equal(days, 3);
+});
+
+test('holidayDisplayName drops Erev prefix and Chanukah candle suffix', async () => {
+  const { holidayDisplayName } = await import('./hebcal-holiday.ts');
+  assert.equal(holidayDisplayName('Chanukah: 1 Candle'), 'Chanukah');
+  assert.equal(holidayDisplayName('Chanukah: 8 Candles'), 'Chanukah');
+  assert.equal(holidayDisplayName('Erev Rosh Hashana'), 'Rosh Hashana');
+  assert.equal(holidayDisplayName('Purim'), 'Purim');
+});
