@@ -38,7 +38,14 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, Sequence
 
-from src.caption_timing import normalize_word, script_text_for_captions, timed_script_words
+from src import caption_timing as _caption_timing
+from src.caption_timing import (
+    normalize_word,
+    script_text_for_captions,
+    split_override_paragraphs,
+    timed_override_words,
+    timed_script_words,
+)
 from src.face_detect import FaceBox, detect_face_in_clip
 from src.inter_bold_widths import text_width_px
 
@@ -58,6 +65,9 @@ CAPTION_CY_FRAC = 0.54
 MAX_WORDS_PER_CUE = 4
 MAX_CUE_CHARS = 18
 MIN_CUE_DURATION_S = 0.40
+# A cue stays on screen through a pause this short (seconds) instead of
+# vanishing, so captions hold on the last spoken words until speech resumes.
+HOLD_MAX_GAP_S = 2.0
 LINE_HEIGHT = 1.25
 # Multi-word names/phrases that must not be split across cues.
 KEEP_TOGETHER = (
@@ -543,25 +553,39 @@ def polish_caption_cues(
 
     merge_pass(short_tail)
 
-    # Minimum on-screen time: fold a short cue into its neighbour.
+    # Minimum on-screen time: fold a short cue into its neighbour, but never
+    # across a sentence-final stop ("... and won." | "The special ...") —
+    # that would put two sentences on screen as one block while only the
+    # first is being spoken. A short cue that cannot merge is stretched
+    # toward the minimum instead (never into the next cue).
+    def _last_word(cue: dict[str, Any]) -> str:
+        words = str(cue.get("text") or "").split()
+        return words[-1] if words else ""
+
     i = 0
     while i < len(out):
         dur = float(out[i]["end"]) - float(out[i]["start"])
         if dur + 1e-9 >= min_duration:
             i += 1
             continue
-        if i > 0:
+        can_back = i > 0 and not _ends_with_hard_break(_last_word(out[i - 1]))
+        can_fwd = i + 1 < len(out) and not _ends_with_hard_break(_last_word(out[i]))
+        if can_back:
             out[i - 1] = _merge_cue_pair(out[i - 1], out[i])
             del out[i]
             continue
-        if i + 1 < len(out):
+        if can_fwd:
             out[i] = _merge_cue_pair(out[i], out[i + 1])
             del out[i + 1]
             continue
-        # Lone short cue: stretch to min_duration if we have a content_end,
-        # otherwise leave it for the clipper.
-        if content_end is not None:
-            out[i]["end"] = min(float(content_end), float(out[i]["start"]) + min_duration)
+        # Cannot merge without crossing a full stop: stretch in place.
+        limit = float(out[i + 1]["start"]) if i + 1 < len(out) else (
+            float(content_end) if content_end is not None else float("inf")
+        )
+        out[i]["end"] = max(
+            float(out[i]["end"]),
+            min(float(out[i]["start"]) + min_duration, limit),
+        )
         i += 1
 
     if content_end is not None:
@@ -609,14 +633,40 @@ def scale_clip_windows(
     return windows
 
 
+def hold_cues_through_pauses(
+    cues: Sequence[dict[str, Any]], max_gap: float = HOLD_MAX_GAP_S,
+) -> list[dict[str, Any]]:
+    """Keep each cue up until the next one starts, across short pauses.
+
+    Only gaps up to `max_gap` seconds are bridged, and the last cue is left
+    alone so nothing is extended onto the end card.
+    """
+    out = [dict(c) for c in cues]
+    for i in range(len(out) - 1):
+        gap = float(out[i + 1]["start"]) - float(out[i]["end"])
+        if 0.0 < gap <= max_gap:
+            out[i]["end"] = float(out[i + 1]["start"])
+    return out
+
+
 def even_split_caption_words(
     clips: Sequence[ClipTranscript],
     content_end: float,
     caption_override: str = "",
 ) -> list[dict[str, Any]]:
-    """Fallback: even word-count split across the override or each clip."""
+    """Fallback: even word-count split across the override or each clip.
+
+    An override with one newline-separated paragraph per clip is split
+    per clip window (not as one blob over the whole video).
+    """
     override = (caption_override or "").strip()
     if override:
+        paragraphs = split_override_paragraphs(override)
+        if len(clips) > 1 and len(paragraphs) == len(clips):
+            words: list[dict[str, Any]] = []
+            for para, (start, end) in zip(paragraphs, scale_clip_windows(clips, content_end)):
+                words.extend(even_word_timings(para, start, end))
+            return words
         return even_word_timings(override, 0.0, content_end)
     words: list[dict[str, Any]] = []
     for clip, (start, end) in zip(clips, scale_clip_windows(clips, content_end)):
@@ -639,7 +689,8 @@ def caption_cues_for_clips(
     if not words:
         words = even_split_caption_words(clips, content_end, caption_override)
     cues = group_words_into_cues(words)
-    return polish_caption_cues(cues, content_end=content_end)
+    cues = polish_caption_cues(cues, content_end=content_end)
+    return hold_cues_through_pauses(cues)
 
 
 def _clip_cues_to_content(
@@ -1188,7 +1239,28 @@ def resolve_timed_words(
     if not script:
         return []
     try:
-        return timed_script_words(audio_path, script, content_end)
+        # One Whisper pass and one pause scan, shared by every path below.
+        # Whisper is primed with the script as shown (the override when set):
+        # real spellings recognize far better than phonetic respellings.
+        recognized = _caption_timing.transcribe_word_timings(
+            audio_path, prompt=script, content_end=content_end,
+        )
+        silences = _caption_timing.detect_silences(audio_path)
+        paragraphs = split_override_paragraphs(caption_override)
+        if len(clips) > 1 and len(paragraphs) == len(clips):
+            # One paragraph per clip: the override is display text only and
+            # each clip's own voiceover is what gets timed to the audio.
+            per_clip = timed_override_words(
+                audio_path, [c.voiceover for c in clips], paragraphs, content_end,
+                recognized=recognized, silences=silences,
+                windows=scale_clip_windows(clips, content_end),
+            )
+            if per_clip:
+                return per_clip
+        return timed_script_words(
+            audio_path, script, content_end,
+            recognized=recognized, silences=silences,
+        )
     except Exception as err:
         print(
             f"[overlay] speech alignment failed "
