@@ -2298,7 +2298,7 @@ def _log_seedance_request(
     execution_events instead of guessed. Best-effort."""
     try:
         from src.events import log_event
-        from src.video_generator import prompt_lock_flags
+        from src.video_generator import prompt_lock_flags, spoken_text_in_prompt
 
         import hashlib
 
@@ -2326,6 +2326,8 @@ def _log_seedance_request(
                     prompt.encode("utf-8")
                 ).hexdigest(),
                 "prompt_head": prompt[:500],
+                # The speech itself (the head above stops before it).
+                "spoken_text": spoken_text_in_prompt(prompt),
             },
         )
     except Exception as log_err:
