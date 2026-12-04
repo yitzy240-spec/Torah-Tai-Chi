@@ -488,7 +488,34 @@ export async function autoPost(args: AutoPostArgs): Promise<AutoPostResult> {
           ),
         }));
 
-        if (ytVideo.thumbnailError) {
+        // Record what happened to the custom cover so it is never a silent
+        // drop: applied (success), pending (video still processing at the
+        // time limit, nothing sent, retry from the picker) or rejected.
+        if (ytVideo.thumbnail?.status === 'applied') {
+          await logEvent({
+            actor: 'youtube',
+            level: 'action',
+            event: 'youtube.thumbnail.applied',
+            subjectType: 'video',
+            subjectId: args.videoId,
+            message: 'Applied custom cover to the YouTube Short at upload',
+            details: { youtubeVideoId: ytVideo.id, source: 'upload' },
+          });
+        } else if (ytVideo.thumbnail?.status === 'pending') {
+          await logEvent({
+            actor: 'youtube',
+            level: 'warn',
+            event: 'youtube.thumbnail.pending',
+            subjectType: 'video',
+            subjectId: args.videoId,
+            message: `YouTube custom thumbnail not sent yet: ${ytVideo.thumbnail.error}`,
+            details: {
+              youtubeVideoId: ytVideo.id,
+              waitedMs: ytVideo.thumbnail.waitedMs,
+              source: 'upload',
+            },
+          });
+        } else if (ytVideo.thumbnailError) {
           // The video is up but YouTube kept its own auto frame. Make that
           // visible (it used to be swallowed) so the cause is on record.
           await logEvent({
@@ -498,7 +525,7 @@ export async function autoPost(args: AutoPostArgs): Promise<AutoPostResult> {
             subjectType: 'video',
             subjectId: args.videoId,
             message: `YouTube did not apply the custom thumbnail: ${ytVideo.thumbnailError}`,
-            details: { youtubeVideoId: ytVideo.id },
+            details: { youtubeVideoId: ytVideo.id, source: 'upload' },
           });
         }
 

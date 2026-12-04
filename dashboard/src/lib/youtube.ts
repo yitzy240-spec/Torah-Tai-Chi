@@ -11,10 +11,10 @@
  */
 
 import { createServiceClient } from '@/lib/supabase/service';
+import { setThumbnailWhenProcessed, type ThumbnailOutcome } from '@/lib/youtube-thumbnail';
 
 const TOKEN_ENDPOINT = 'https://oauth2.googleapis.com/token';
 const UPLOAD_ENDPOINT = 'https://www.googleapis.com/upload/youtube/v3/videos';
-const THUMBNAILS_ENDPOINT = 'https://www.googleapis.com/upload/youtube/v3/thumbnails/set';
 const CHANNELS_ENDPOINT = 'https://www.googleapis.com/youtube/v3/channels';
 const PLAYLIST_ITEMS_ENDPOINT = 'https://www.googleapis.com/youtube/v3/playlistItems';
 const VIDEOS_ENDPOINT = 'https://www.googleapis.com/youtube/v3/videos';
@@ -204,8 +204,12 @@ export interface UploadVideoArgs {
 export interface UploadVideoResult {
   id: string;
   status: string;
-  /** Set when a custom thumbnail was requested but YouTube did not accept it. */
+  /** Set when a custom thumbnail was requested but YouTube did not accept it
+   *  (or was still processing the video, see `thumbnail`). */
   thumbnailError?: string;
+  /** Outcome of the custom-thumbnail step; undefined when none was requested.
+   *  `pending` = video still processing at the time limit, nothing was sent. */
+  thumbnail?: ThumbnailOutcome;
 }
 
 /**
@@ -260,54 +264,42 @@ export async function uploadVideo(args: UploadVideoArgs): Promise<UploadVideoRes
   if (!upRes.ok) throw new Error(`YouTube videos.insert: ${upRes.status} ${await upRes.text()}`);
   const upBody = (await upRes.json()) as { id: string; status: { uploadStatus: string; privacyStatus: string } };
 
-  let thumbnailError: string | undefined;
+  // thumbnails.set on a Short only sticks after YouTube finishes processing
+  // it, so wait (bounded) before calling it. Non-fatal: the video is already
+  // up; the caller logs the outcome and the picker can retry a pending one.
+  let thumbnail: ThumbnailOutcome | undefined;
   if (args.thumbnailUrl) {
-    try {
-      const thumbRes = await fetch(args.thumbnailUrl);
-      if (!thumbRes.ok) {
-        thumbnailError = `could not download thumbnail (${thumbRes.status})`;
-      } else {
-        const thumbBytes = await thumbRes.arrayBuffer();
-        const ct = thumbRes.headers.get('content-type') ?? 'image/png';
-        const setRes = await fetch(`${THUMBNAILS_ENDPOINT}?videoId=${encodeURIComponent(upBody.id)}&uploadType=media`, {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': ct },
-          body: thumbBytes,
-        });
-        if (!setRes.ok) {
-          thumbnailError = `thumbnails.set ${setRes.status}: ${(await setRes.text()).slice(0, 300)}`;
-        }
-      }
-    } catch (err) {
-      thumbnailError = `thumbnail step threw: ${err instanceof Error ? err.message : String(err)}`;
-    }
-    // Non-fatal: the video is still uploaded. The caller logs the reason.
+    thumbnail = await setThumbnailWhenProcessed({
+      videoId: upBody.id,
+      accessToken,
+      thumbnailUrl: args.thumbnailUrl,
+    });
   }
+  const thumbnailError =
+    thumbnail && thumbnail.status !== 'applied' ? thumbnail.error : undefined;
 
-  return { id: upBody.id, status: upBody.status.uploadStatus, thumbnailError };
+  return { id: upBody.id, status: upBody.status.uploadStatus, thumbnailError, thumbnail };
 }
 
 /**
- * Set a custom thumbnail on an already-uploaded video. Returns null on
- * success or a short error string (never throws).
+ * Set a custom thumbnail on an already-uploaded video. Waits (bounded) for
+ * YouTube to finish processing first, because thumbnails.set can silently
+ * drop the cover on a Short that is still processing. Never throws.
  */
-export async function setVideoThumbnail(videoId: string, thumbnailUrl: string): Promise<string | null> {
+export async function setVideoThumbnail(
+  videoId: string,
+  thumbnailUrl: string,
+): Promise<ThumbnailOutcome> {
+  let accessToken: string;
   try {
-    const accessToken = await getAccessToken();
-    const thumbRes = await fetch(thumbnailUrl);
-    if (!thumbRes.ok) return `could not download thumbnail (${thumbRes.status})`;
-    const thumbBytes = await thumbRes.arrayBuffer();
-    const ct = thumbRes.headers.get('content-type') ?? 'image/jpeg';
-    const setRes = await fetch(`${THUMBNAILS_ENDPOINT}?videoId=${encodeURIComponent(videoId)}&uploadType=media`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': ct },
-      body: thumbBytes,
-    });
-    if (!setRes.ok) return `thumbnails.set ${setRes.status}: ${(await setRes.text()).slice(0, 300)}`;
-    return null;
+    accessToken = await getAccessToken();
   } catch (err) {
-    return `thumbnail step threw: ${err instanceof Error ? err.message : String(err)}`;
+    return {
+      status: 'failed',
+      error: `thumbnail step threw: ${err instanceof Error ? err.message : String(err)}`,
+    };
   }
+  return setThumbnailWhenProcessed({ videoId, accessToken, thumbnailUrl });
 }
 
 // ─────────────────────────────────────────────────────────────────────────
