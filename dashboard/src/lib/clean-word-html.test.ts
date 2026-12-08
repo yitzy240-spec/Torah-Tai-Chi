@@ -60,3 +60,46 @@ test('still preserves a real inline word space and clean lists/tables (regressio
   assert.equal(cleanWordHtml('<p><strong>bold</strong> <em>italic</em></p>'), '<p><strong>bold</strong> <em>italic</em></p>');
   assert.equal(cleanWordHtml('<ul><li>A</li><li>B</li></ul>'), '<ul><li>A</li><li>B</li></ul>');
 });
+
+// ── Word paste: spaces held in their own run (mso-spacerun / RTL spans) ──
+
+test('keeps spaces between vowelized Hebrew words that Word puts in separate RTL spans', () => {
+  const input = `<html xmlns:o="urn:schemas-microsoft-com:office:office"><body lang=EN-US>
+<!--StartFragment--><p class=MsoNormal dir=RTL style='text-align:right;direction:rtl;
+unicode-bidi:embed'><span lang=HE dir=RTL style='font-family:"David"'>שֶׁהָלְכוּ</span><span
+dir=RTL style='font-family:"David"'> </span><span lang=HE dir=RTL style='font-family:"David"'>אֲחֵי</span><span
+dir=RTL> </span><span lang=HE dir=RTL>יוֹסֵף</span><span dir=RTL> (</span><span lang=HE
+dir=RTL>שפת אמת פרשת מקץ תר״ס</span><span dir=RTL>)</span><o:p></o:p></p><!--EndFragment--></body></html>`;
+  // <html>/<body> wrappers are left as-is (TipTap ignores them); the word spaces survive.
+  assert.equal(cleanWordHtml(input), '<html><body> <p>שֶׁהָלְכוּ אֲחֵי יוֹסֵף (שפת אמת פרשת מקץ תר״ס)</p></body></html>');
+});
+
+test('keeps a non-breaking space held in its own span between Hebrew words', () => {
+  const input = `<p dir=RTL><span lang=HE dir=RTL>אֲחֵי</span><span style='mso-spacerun:yes'>\u00a0</span><span lang=HE dir=RTL>יוֹסֵף</span></p>`;
+  assert.equal(cleanWordHtml(input), '<p>אֲחֵי\u00a0יוֹסֵף</p>');
+});
+
+test('keeps the space after an English period when Word puts it in an mso-spacerun span', () => {
+  const input = `<p class=MsoNormal><span style='font-size:12.0pt'>The years of exile.</span><span
+style='mso-spacerun:yes'> </span><span style='font-size:12.0pt'>The years of wandering. This
+resonates later.</span><o:p></o:p></p>`;
+  assert.equal(
+    cleanWordHtml(input),
+    '<p>The years of exile. The years of wandering. This resonates later.</p>'
+  );
+});
+
+test('keeps the space between bold and italic runs when it sits in its own span', () => {
+  const input = `<p><b><span>Bold words</span></b><span style='mso-spacerun:yes'> </span><i>italic words</i></p>`;
+  assert.equal(cleanWordHtml(input), '<p><b>Bold words</b> <i>italic words</i></p>');
+});
+
+test('unwraps nested Word list-marker spans and drops the bullet + tab', () => {
+  const input = `<p class=MsoListParagraph><span style='mso-list:Ignore'>•<span style='font:7.0pt "Times New Roman"'>\t</span></span>Item one</p>`;
+  assert.equal(cleanWordHtml(input), '<p>Item one</p>');
+});
+
+test('still drops blank Word paragraphs whose whitespace sits inside inline wrappers', () => {
+  const input = `<p>Keep</p><p class=MsoNormal><b><span> </span></b></p><p><span><o:p>&nbsp;</o:p></span></p><p>Next</p>`;
+  assert.equal(cleanWordHtml(input), '<p>Keep</p><p>Next</p>');
+});
