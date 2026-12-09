@@ -547,6 +547,13 @@ body{font-family:var(--ff-body);font-weight:400;font-size:16px;line-height:1.6;c
 .vd-player .play svg{width:32px;height:32px;color:var(--linen-50);margin-left:3px}
 .vd-player .vlabel{position:absolute;bottom:16px;left:16px;right:16px;font-family:var(--ff-display);font-style:italic;font-size:13px;color:rgba(250,244,232,.6);font-variation-settings:"opsz" 14,"SOFT" 50;text-align:center;}
 .vd-video-el{width:100%;height:100%;display:block;background:var(--ink-900);object-fit:cover;}
+/* Full screen: letterbox the vertical 9:16 video instead of cropping it to fill a wide screen.
+   The native controls put the <video> itself into full screen (it has no wrapper element).
+   !important beats the homepage hero's inline object-fit:cover.
+   Kept as single-selector rules so the CSS minifier can't merge a prefixed pseudo-class
+   into a selector list, where one unsupported selector would drop the whole rule. */
+video:fullscreen{object-fit:contain !important;background:#000 !important}
+video:-webkit-full-screen{object-fit:contain !important;background-color:#000 !important}
 .vd-deck{
   max-width:62ch;margin:36px auto 0;padding:0 48px;
   font-family:var(--ff-display);font-style:italic;
