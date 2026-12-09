@@ -345,7 +345,11 @@ def test_resolve_timed_words_falls_back_when_per_clip_speech_is_implausible(monk
         return rec
 
     monkeypatch.setattr(caption_timing, "transcribe_word_timings", fake_transcribe)
-    monkeypatch.setattr(caption_timing, "detect_silences", lambda *_a, **_k: [])
+    # The soundtrack is silent after the speech ends (~10s), so the primed
+    # pass heard everything and no unprimed retry is needed.
+    monkeypatch.setattr(
+        caption_timing, "detect_silences", lambda *_a, **_k: [(10.5, 40.0)],
+    )
     # Plan says clip 0 is 30s long, so clip 1's speech (7s) is nowhere near
     # its planned window (30-40s).
     clips = [ClipTranscript(0, VO0, 30.0), ClipTranscript(1, VO1, 10.0)]

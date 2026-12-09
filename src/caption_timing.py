@@ -429,6 +429,76 @@ def transcribe_word_timings(
     return words
 
 
+# Voiced audio this long (seconds) with no recognized word means Whisper
+# skipped speech. Primed with the script as its initial prompt, it can
+# emit a few "." tokens and drop the first ~30s outright (Mikeitz, Dec 9),
+# which squeezed every caption up to there late and out of sync.
+MAX_UNHEARD_SPEECH_S = 4.0
+
+
+def longest_unheard_speech(
+    recognized: Sequence[dict[str, Any]],
+    silences: Sequence[tuple[float, float]],
+    content_end: float,
+) -> float:
+    """Longest stretch of voiced (non-silent) audio with no recognized word."""
+    spans = sorted(
+        (float(w["start"]), float(w["end"]))
+        for w in recognized
+        if normalize_word(str(w.get("word") or ""))
+        and (content_end <= 0 or float(w["start"]) < content_end)
+    )
+    end_t = content_end if content_end > 0 else (spans[-1][1] if spans else 0.0)
+    gaps: list[tuple[float, float]] = []
+    cursor = 0.0
+    for start, end in spans:
+        if start > cursor:
+            gaps.append((cursor, start))
+        cursor = max(cursor, end)
+    if end_t > cursor:
+        gaps.append((cursor, end_t))
+    longest = 0.0
+    for a, b in gaps:
+        quiet = sum(
+            max(0.0, min(b, e) - max(a, s)) for s, e in silences
+        )
+        longest = max(longest, (b - a) - quiet)
+    return longest
+
+
+def transcribe_checked(
+    audio_path: Path,
+    *,
+    prompt: str = "",
+    content_end: float | None = None,
+    silences: Sequence[tuple[float, float]] = (),
+    model_size: str = DEFAULT_WHISPER_MODEL,
+) -> list[dict[str, Any]]:
+    """Whisper pass primed with the script, re-run unprimed if it skipped speech.
+
+    The primed pass is kept unless it left more than MAX_UNHEARD_SPEECH_S
+    of voiced audio without a word and the unprimed pass hears more.
+    """
+    end = float(content_end or 0.0)
+    rec = transcribe_word_timings(
+        audio_path, prompt=prompt, model_size=model_size, content_end=content_end,
+    )
+    if not prompt:
+        return rec
+    unheard = longest_unheard_speech(rec, silences, end)
+    if unheard <= MAX_UNHEARD_SPEECH_S:
+        return rec
+    plain = transcribe_word_timings(
+        audio_path, prompt="", model_size=model_size, content_end=content_end,
+    )
+    plain_unheard = longest_unheard_speech(plain, silences, end)
+    print(
+        f"[captions] primed Whisper missed {unheard:.1f}s of speech; "
+        f"unprimed pass missed {plain_unheard:.1f}s"
+    )
+    return plain if plain_unheard < unheard else rec
+
+
 def _clip_words_to_content(
     aligned: Sequence[dict[str, Any]], content_end: float,
 ) -> list[dict[str, Any]]:
