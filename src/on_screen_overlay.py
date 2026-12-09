@@ -1242,10 +1242,12 @@ def resolve_timed_words(
         # One Whisper pass and one pause scan, shared by every path below.
         # Whisper is primed with the script as shown (the override when set):
         # real spellings recognize far better than phonetic respellings.
-        recognized = _caption_timing.transcribe_word_timings(
-            audio_path, prompt=script, content_end=content_end,
-        )
         silences = _caption_timing.detect_silences(audio_path)
+        # Falls back to an unprimed pass if the primed one skipped speech.
+        recognized = _caption_timing.transcribe_checked(
+            audio_path, prompt=script, content_end=content_end,
+            silences=silences,
+        )
         paragraphs = split_override_paragraphs(caption_override)
         if len(clips) > 1 and len(paragraphs) == len(clips):
             # One paragraph per clip: the override is display text only and

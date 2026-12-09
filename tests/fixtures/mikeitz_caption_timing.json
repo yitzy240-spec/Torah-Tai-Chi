@@ -1,0 +1,1762 @@
+{
+ "_note": "Mikeitz (video 758a32d4, Dec 9 2026): real faster-whisper base word timings of the stitched audio, primed (skipped 0-30s) and unprimed, plus ffmpeg silencedetect output, clip voiceovers and the caption override.",
+ "content_end": 79.209,
+ "hook_text": "What do your dreams really mean?",
+ "caption_override": "Pharaoh dreams of seven healthy cows swallowed by seven skinny ones, and seven full ears of grain swallowed by seven thin ones. None of his advisors can explain what they mean.\nHis butler remembered that Yosef interpreted his dream in prison. Yosef is brought before Pharaoh and explains the dreams have the same meaning: Egypt will enjoy seven years of plenty, followed by seven years of famine.\nYosef doesn't take the credit, he says the interpretation comes from God. And he proposes a plan to store food during the good years and prepare for the famine.\nHe is rewarded and elevated to the highest office in the country to oversee his plan. In Tai Chi, power isn't about ego or brute force. It's about awareness, humility, and knowing how to respond.\nWe learn to listen, stay grounded, and act decisively when the moment comes. True strength isn't taking credit for what we can do. It's recognizing where our strength comes from - and knowing how to use it.\nShare this with someone who inspires you to be your best - and follow or subscribe for a new Torah Tai Chi every week.",
+ "clips": [
+  {
+   "index": 0,
+   "voiceover": "What do your dreams really mean? Pharaoh dreams of seven healthy cows swallowed by seven skinny ones, and seven full ears of grain swallowed by seven thin ones. None of his advisors can explain what they mean.",
+   "duration_s": 15
+  },
+  {
+   "index": 1,
+   "voiceover": "His butler remembered that Yosef interpreted his dream in prison. Yosef is brought before Pharaoh and explains the dreams have the same meaning: Egypt will enjoy seven years of plenty, followed by seven years of famine.",
+   "duration_s": 14
+  },
+  {
+   "index": 2,
+   "voiceover": "Yosef doesn't take the credit, he says the interpretation comes from God. And he proposes a plan to store food during the good years and prepare for the famine.",
+   "duration_s": 12
+  },
+  {
+   "index": 3,
+   "voiceover": "He is rewarded and elevated to the highest office in the country to oversee his plan. In Tai Chi, power isn't about ego or brute force. It's about awareness, humility, and knowing how to respond.",
+   "duration_s": 14
+  },
+  {
+   "index": 4,
+   "voiceover": "We learn to listen, stay grounded, and act decisively when the moment comes. True strength isn't taking credit for what we can do. It's recognizing where our strength comes from - and knowing how to use it.",
+   "duration_s": 15
+  },
+  {
+   "index": 5,
+   "voiceover": "Share this with someone who inspires you to be your best - and follow or subscribe for a new Torah Tai Chi every week.",
+   "duration_s": 10
+  }
+ ],
+ "silences": [
+  [
+   2.163,
+   3.138
+  ],
+  [
+   5.289,
+   5.739
+  ],
+  [
+   7.617,
+   8.024
+  ],
+  [
+   11.489,
+   12.433
+  ],
+  [
+   14.66,
+   15.142
+  ],
+  [
+   18.673,
+   19.1
+  ],
+  [
+   23.325,
+   23.829
+  ],
+  [
+   26.136,
+   26.581
+  ],
+  [
+   28.747,
+   29.309
+  ],
+  [
+   30.862,
+   31.255
+  ],
+  [
+   33.921,
+   34.596
+  ],
+  [
+   36.369,
+   36.926
+  ],
+  [
+   38.954,
+   39.298
+  ],
+  [
+   40.716,
+   41.675
+  ],
+  [
+   45.193,
+   45.511
+  ],
+  [
+   46.726,
+   47.874
+  ],
+  [
+   48.58,
+   48.956
+  ],
+  [
+   50.956,
+   51.844
+  ],
+  [
+   52.728,
+   53.211
+  ],
+  [
+   53.742,
+   54.119
+  ],
+  [
+   56.516,
+   56.913
+  ],
+  [
+   60.204,
+   61.675
+  ],
+  [
+   64.26,
+   65.14
+  ],
+  [
+   67.524,
+   68.202
+  ],
+  [
+   69.299,
+   70.958
+  ],
+  [
+   74.211,
+   75.176
+  ],
+  [
+   79.113,
+   84.224
+  ]
+ ],
+ "recognized_primed": [
+  {
+   "word": ".",
+   "start": 29.84,
+   "end": 29.88
+  },
+  {
+   "word": ".",
+   "start": 29.88,
+   "end": 29.92
+  },
+  {
+   "word": ".",
+   "start": 29.92,
+   "end": 29.94
+  },
+  {
+   "word": ".",
+   "start": 29.94,
+   "end": 29.96
+  },
+  {
+   "word": ".",
+   "start": 29.96,
+   "end": 29.98
+  },
+  {
+   "word": "take",
+   "start": 29.98,
+   "end": 30.28
+  },
+  {
+   "word": "the",
+   "start": 30.28,
+   "end": 30.48
+  },
+  {
+   "word": "credit,",
+   "start": 30.48,
+   "end": 30.8
+  },
+  {
+   "word": "he",
+   "start": 31.14,
+   "end": 31.3
+  },
+  {
+   "word": "says",
+   "start": 31.3,
+   "end": 31.5
+  },
+  {
+   "word": "the",
+   "start": 31.5,
+   "end": 31.72
+  },
+  {
+   "word": "interpretation",
+   "start": 31.72,
+   "end": 32.54
+  },
+  {
+   "word": "comes",
+   "start": 32.54,
+   "end": 33.14
+  },
+  {
+   "word": "from",
+   "start": 33.14,
+   "end": 33.42
+  },
+  {
+   "word": "God",
+   "start": 33.42,
+   "end": 33.78
+  },
+  {
+   "word": "and",
+   "start": 33.78,
+   "end": 34.66
+  },
+  {
+   "word": "he",
+   "start": 34.66,
+   "end": 34.8
+  },
+  {
+   "word": "proposes",
+   "start": 34.8,
+   "end": 35.56
+  },
+  {
+   "word": "a",
+   "start": 35.56,
+   "end": 35.76
+  },
+  {
+   "word": "plan",
+   "start": 35.76,
+   "end": 36.18
+  },
+  {
+   "word": "to",
+   "start": 36.18,
+   "end": 36.98
+  },
+  {
+   "word": "store",
+   "start": 36.98,
+   "end": 37.4
+  },
+  {
+   "word": "food",
+   "start": 37.4,
+   "end": 37.82
+  },
+  {
+   "word": "during",
+   "start": 37.82,
+   "end": 38.1
+  },
+  {
+   "word": "the",
+   "start": 38.1,
+   "end": 38.24
+  },
+  {
+   "word": "good",
+   "start": 38.24,
+   "end": 38.46
+  },
+  {
+   "word": "years",
+   "start": 38.46,
+   "end": 38.84
+  },
+  {
+   "word": "and",
+   "start": 38.84,
+   "end": 39.36
+  },
+  {
+   "word": "prepare",
+   "start": 39.36,
+   "end": 39.74
+  },
+  {
+   "word": "for",
+   "start": 39.74,
+   "end": 40.1
+  },
+  {
+   "word": "the",
+   "start": 40.1,
+   "end": 40.24
+  },
+  {
+   "word": "famine.",
+   "start": 40.24,
+   "end": 40.66
+  },
+  {
+   "word": "He",
+   "start": 41.1,
+   "end": 41.72
+  },
+  {
+   "word": "is",
+   "start": 41.72,
+   "end": 41.88
+  },
+  {
+   "word": "rewarded",
+   "start": 41.88,
+   "end": 42.38
+  },
+  {
+   "word": "and",
+   "start": 42.38,
+   "end": 42.7
+  },
+  {
+   "word": "elevated",
+   "start": 42.7,
+   "end": 43.26
+  },
+  {
+   "word": "to",
+   "start": 43.26,
+   "end": 43.54
+  },
+  {
+   "word": "the",
+   "start": 43.54,
+   "end": 43.68
+  },
+  {
+   "word": "highest",
+   "start": 43.68,
+   "end": 44.04
+  },
+  {
+   "word": "office",
+   "start": 44.04,
+   "end": 44.46
+  },
+  {
+   "word": "in",
+   "start": 44.46,
+   "end": 44.66
+  },
+  {
+   "word": "the",
+   "start": 44.66,
+   "end": 44.76
+  },
+  {
+   "word": "country",
+   "start": 44.76,
+   "end": 45.1
+  },
+  {
+   "word": "to",
+   "start": 45.1,
+   "end": 45.54
+  },
+  {
+   "word": "oversee",
+   "start": 45.54,
+   "end": 46.02
+  },
+  {
+   "word": "his",
+   "start": 46.02,
+   "end": 46.26
+  },
+  {
+   "word": "plan.",
+   "start": 46.26,
+   "end": 46.76
+  },
+  {
+   "word": "In",
+   "start": 47.86,
+   "end": 47.96
+  },
+  {
+   "word": "Tai",
+   "start": 47.96,
+   "end": 48.18
+  },
+  {
+   "word": "Chi,",
+   "start": 48.18,
+   "end": 48.42
+  },
+  {
+   "word": "power",
+   "start": 48.94,
+   "end": 49.2
+  },
+  {
+   "word": "isn't",
+   "start": 49.2,
+   "end": 49.48
+  },
+  {
+   "word": "about",
+   "start": 49.48,
+   "end": 49.68
+  },
+  {
+   "word": "ego",
+   "start": 49.68,
+   "end": 50.06
+  },
+  {
+   "word": "or",
+   "start": 50.06,
+   "end": 50.38
+  },
+  {
+   "word": "brute",
+   "start": 50.38,
+   "end": 50.58
+  },
+  {
+   "word": "force.",
+   "start": 50.58,
+   "end": 51.04
+  },
+  {
+   "word": "It's",
+   "start": 51.82,
+   "end": 51.98
+  },
+  {
+   "word": "about",
+   "start": 51.98,
+   "end": 52.14
+  },
+  {
+   "word": "awareness,",
+   "start": 52.14,
+   "end": 52.6
+  },
+  {
+   "word": "humility,",
+   "start": 53.2,
+   "end": 53.54
+  },
+  {
+   "word": "and",
+   "start": 53.96,
+   "end": 54.18
+  },
+  {
+   "word": "knowing",
+   "start": 54.18,
+   "end": 54.48
+  },
+  {
+   "word": "how",
+   "start": 54.48,
+   "end": 54.72
+  },
+  {
+   "word": "to",
+   "start": 54.72,
+   "end": 54.9
+  },
+  {
+   "word": "respond.",
+   "start": 54.9,
+   "end": 55.28
+  },
+  {
+   "word": "We",
+   "start": 55.66,
+   "end": 55.74
+  },
+  {
+   "word": "learn",
+   "start": 55.74,
+   "end": 55.94
+  },
+  {
+   "word": "to",
+   "start": 55.94,
+   "end": 56.12
+  },
+  {
+   "word": "listen,",
+   "start": 56.12,
+   "end": 56.44
+  },
+  {
+   "word": "stay",
+   "start": 56.88,
+   "end": 57.1
+  },
+  {
+   "word": "grounded,",
+   "start": 57.1,
+   "end": 57.56
+  },
+  {
+   "word": "and",
+   "start": 57.8,
+   "end": 58.02
+  },
+  {
+   "word": "act",
+   "start": 58.02,
+   "end": 58.38
+  },
+  {
+   "word": "decisively",
+   "start": 58.38,
+   "end": 59.18
+  },
+  {
+   "word": "when",
+   "start": 59.18,
+   "end": 59.38
+  },
+  {
+   "word": "the",
+   "start": 59.38,
+   "end": 59.5
+  },
+  {
+   "word": "moment",
+   "start": 59.5,
+   "end": 59.78
+  },
+  {
+   "word": "comes.",
+   "start": 59.78,
+   "end": 60.28
+  },
+  {
+   "word": "True",
+   "start": 61.5,
+   "end": 61.82
+  },
+  {
+   "word": "strength",
+   "start": 61.82,
+   "end": 62.26
+  },
+  {
+   "word": "isn't",
+   "start": 62.26,
+   "end": 62.52
+  },
+  {
+   "word": "taking",
+   "start": 62.52,
+   "end": 62.84
+  },
+  {
+   "word": "credit",
+   "start": 62.84,
+   "end": 63.26
+  },
+  {
+   "word": "for",
+   "start": 63.26,
+   "end": 63.5
+  },
+  {
+   "word": "what",
+   "start": 63.5,
+   "end": 63.66
+  },
+  {
+   "word": "we",
+   "start": 63.66,
+   "end": 63.82
+  },
+  {
+   "word": "can",
+   "start": 63.82,
+   "end": 63.98
+  },
+  {
+   "word": "do.",
+   "start": 63.98,
+   "end": 64.24
+  },
+  {
+   "word": "It's",
+   "start": 65.08,
+   "end": 65.28
+  },
+  {
+   "word": "recognizing",
+   "start": 65.28,
+   "end": 65.76
+  },
+  {
+   "word": "where",
+   "start": 65.76,
+   "end": 66.22
+  },
+  {
+   "word": "our",
+   "start": 66.22,
+   "end": 66.42
+  },
+  {
+   "word": "strength",
+   "start": 66.42,
+   "end": 66.72
+  },
+  {
+   "word": "comes",
+   "start": 66.72,
+   "end": 67.1
+  },
+  {
+   "word": "from",
+   "start": 67.1,
+   "end": 67.4
+  },
+  {
+   "word": "and",
+   "start": 67.4,
+   "end": 68.26
+  },
+  {
+   "word": "knowing",
+   "start": 68.26,
+   "end": 68.56
+  },
+  {
+   "word": "how",
+   "start": 68.56,
+   "end": 68.82
+  },
+  {
+   "word": "to",
+   "start": 68.82,
+   "end": 68.94
+  },
+  {
+   "word": "use",
+   "start": 68.94,
+   "end": 69.2
+  },
+  {
+   "word": "it.",
+   "start": 69.2,
+   "end": 69.46
+  },
+  {
+   "word": "Share",
+   "start": 70.74,
+   "end": 71.1
+  },
+  {
+   "word": "this",
+   "start": 71.1,
+   "end": 71.32
+  },
+  {
+   "word": "with",
+   "start": 71.32,
+   "end": 71.54
+  },
+  {
+   "word": "someone",
+   "start": 71.54,
+   "end": 71.96
+  },
+  {
+   "word": "who",
+   "start": 71.96,
+   "end": 72.18
+  },
+  {
+   "word": "inspires",
+   "start": 72.18,
+   "end": 72.7
+  },
+  {
+   "word": "you",
+   "start": 72.7,
+   "end": 73.18
+  },
+  {
+   "word": "to",
+   "start": 73.18,
+   "end": 73.44
+  },
+  {
+   "word": "be",
+   "start": 73.44,
+   "end": 73.64
+  },
+  {
+   "word": "your",
+   "start": 73.64,
+   "end": 73.88
+  },
+  {
+   "word": "best",
+   "start": 73.88,
+   "end": 74.34
+  },
+  {
+   "word": "and",
+   "start": 74.34,
+   "end": 75.24
+  },
+  {
+   "word": "follow",
+   "start": 75.24,
+   "end": 75.68
+  },
+  {
+   "word": "or",
+   "start": 75.68,
+   "end": 76.08
+  },
+  {
+   "word": "subscribe",
+   "start": 76.08,
+   "end": 76.66
+  },
+  {
+   "word": "for",
+   "start": 76.66,
+   "end": 77.1
+  },
+  {
+   "word": "a",
+   "start": 77.1,
+   "end": 77.22
+  },
+  {
+   "word": "new",
+   "start": 77.22,
+   "end": 77.42
+  },
+  {
+   "word": "Tora",
+   "start": 77.42,
+   "end": 77.8
+  },
+  {
+   "word": "Tai",
+   "start": 77.8,
+   "end": 78.14
+  },
+  {
+   "word": "Chi",
+   "start": 78.14,
+   "end": 78.42
+  },
+  {
+   "word": "every",
+   "start": 78.42,
+   "end": 78.84
+  },
+  {
+   "word": "week.",
+   "start": 78.84,
+   "end": 79.26
+  }
+ ],
+ "recognized_unprimed": [
+  {
+   "word": "What",
+   "start": 0.0,
+   "end": 0.3
+  },
+  {
+   "word": "do",
+   "start": 0.3,
+   "end": 0.5
+  },
+  {
+   "word": "your",
+   "start": 0.5,
+   "end": 0.7
+  },
+  {
+   "word": "dreams",
+   "start": 0.7,
+   "end": 1.2
+  },
+  {
+   "word": "really",
+   "start": 1.2,
+   "end": 1.68
+  },
+  {
+   "word": "mean?",
+   "start": 1.68,
+   "end": 2.14
+  },
+  {
+   "word": "Pharaoh",
+   "start": 3.08,
+   "end": 3.34
+  },
+  {
+   "word": "dreams",
+   "start": 3.34,
+   "end": 3.86
+  },
+  {
+   "word": "of",
+   "start": 3.86,
+   "end": 4.04
+  },
+  {
+   "word": "seven",
+   "start": 4.04,
+   "end": 4.34
+  },
+  {
+   "word": "healthy",
+   "start": 4.34,
+   "end": 4.74
+  },
+  {
+   "word": "cows",
+   "start": 4.74,
+   "end": 5.18
+  },
+  {
+   "word": "swallowed",
+   "start": 5.18,
+   "end": 6.04
+  },
+  {
+   "word": "by",
+   "start": 6.04,
+   "end": 6.38
+  },
+  {
+   "word": "seven",
+   "start": 6.38,
+   "end": 6.78
+  },
+  {
+   "word": "skinny",
+   "start": 6.78,
+   "end": 7.2
+  },
+  {
+   "word": "ones",
+   "start": 7.2,
+   "end": 7.52
+  },
+  {
+   "word": "and",
+   "start": 7.52,
+   "end": 8.08
+  },
+  {
+   "word": "seven",
+   "start": 8.08,
+   "end": 8.44
+  },
+  {
+   "word": "full",
+   "start": 8.44,
+   "end": 8.76
+  },
+  {
+   "word": "ears",
+   "start": 8.76,
+   "end": 9.04
+  },
+  {
+   "word": "of",
+   "start": 9.04,
+   "end": 9.26
+  },
+  {
+   "word": "grain",
+   "start": 9.26,
+   "end": 9.5
+  },
+  {
+   "word": "swallowed",
+   "start": 9.5,
+   "end": 10.26
+  },
+  {
+   "word": "by",
+   "start": 10.26,
+   "end": 10.5
+  },
+  {
+   "word": "seven",
+   "start": 10.5,
+   "end": 10.88
+  },
+  {
+   "word": "thin",
+   "start": 10.88,
+   "end": 11.12
+  },
+  {
+   "word": "ones.",
+   "start": 11.12,
+   "end": 11.58
+  },
+  {
+   "word": "None",
+   "start": 12.22,
+   "end": 12.56
+  },
+  {
+   "word": "of",
+   "start": 12.56,
+   "end": 12.68
+  },
+  {
+   "word": "his",
+   "start": 12.68,
+   "end": 12.8
+  },
+  {
+   "word": "advisors",
+   "start": 12.8,
+   "end": 13.28
+  },
+  {
+   "word": "can",
+   "start": 13.28,
+   "end": 13.52
+  },
+  {
+   "word": "explain",
+   "start": 13.52,
+   "end": 13.9
+  },
+  {
+   "word": "what",
+   "start": 13.9,
+   "end": 14.12
+  },
+  {
+   "word": "they",
+   "start": 14.12,
+   "end": 14.3
+  },
+  {
+   "word": "mean.",
+   "start": 14.3,
+   "end": 14.64
+  },
+  {
+   "word": "His",
+   "start": 15.08,
+   "end": 15.24
+  },
+  {
+   "word": "butler",
+   "start": 15.24,
+   "end": 15.62
+  },
+  {
+   "word": "remembered",
+   "start": 15.62,
+   "end": 16.12
+  },
+  {
+   "word": "that",
+   "start": 16.12,
+   "end": 16.52
+  },
+  {
+   "word": "Yosef",
+   "start": 16.52,
+   "end": 17.02
+  },
+  {
+   "word": "interpreted",
+   "start": 17.02,
+   "end": 17.54
+  },
+  {
+   "word": "his",
+   "start": 17.54,
+   "end": 17.76
+  },
+  {
+   "word": "dream",
+   "start": 17.76,
+   "end": 18.02
+  },
+  {
+   "word": "in",
+   "start": 18.02,
+   "end": 18.18
+  },
+  {
+   "word": "prison.",
+   "start": 18.18,
+   "end": 18.54
+  },
+  {
+   "word": "Yosef",
+   "start": 19.1,
+   "end": 19.56
+  },
+  {
+   "word": "is",
+   "start": 19.56,
+   "end": 19.66
+  },
+  {
+   "word": "brought",
+   "start": 19.66,
+   "end": 19.9
+  },
+  {
+   "word": "before",
+   "start": 19.9,
+   "end": 20.3
+  },
+  {
+   "word": "Pharaoh",
+   "start": 20.3,
+   "end": 20.78
+  },
+  {
+   "word": "and",
+   "start": 20.78,
+   "end": 21.14
+  },
+  {
+   "word": "explains",
+   "start": 21.14,
+   "end": 21.56
+  },
+  {
+   "word": "the",
+   "start": 21.56,
+   "end": 21.86
+  },
+  {
+   "word": "dreams",
+   "start": 21.86,
+   "end": 22.18
+  },
+  {
+   "word": "have",
+   "start": 22.18,
+   "end": 22.38
+  },
+  {
+   "word": "the",
+   "start": 22.38,
+   "end": 22.58
+  },
+  {
+   "word": "same",
+   "start": 22.58,
+   "end": 22.84
+  },
+  {
+   "word": "meaning.",
+   "start": 22.84,
+   "end": 23.22
+  },
+  {
+   "word": "Egypt",
+   "start": 23.82,
+   "end": 24.06
+  },
+  {
+   "word": "will",
+   "start": 24.06,
+   "end": 24.34
+  },
+  {
+   "word": "enjoy",
+   "start": 24.34,
+   "end": 24.66
+  },
+  {
+   "word": "seven",
+   "start": 24.66,
+   "end": 25.1
+  },
+  {
+   "word": "years",
+   "start": 25.1,
+   "end": 25.42
+  },
+  {
+   "word": "of",
+   "start": 25.42,
+   "end": 25.6
+  },
+  {
+   "word": "plenty,",
+   "start": 25.6,
+   "end": 26.0
+  },
+  {
+   "word": "followed",
+   "start": 26.56,
+   "end": 26.78
+  },
+  {
+   "word": "by",
+   "start": 26.78,
+   "end": 27.04
+  },
+  {
+   "word": "seven",
+   "start": 27.04,
+   "end": 27.54
+  },
+  {
+   "word": "years",
+   "start": 27.54,
+   "end": 27.84
+  },
+  {
+   "word": "of",
+   "start": 27.84,
+   "end": 28.22
+  },
+  {
+   "word": "famine.",
+   "start": 28.22,
+   "end": 28.64
+  },
+  {
+   "word": "Joseph",
+   "start": 29.3,
+   "end": 29.62
+  },
+  {
+   "word": "doesn't",
+   "start": 29.62,
+   "end": 30.1
+  },
+  {
+   "word": "take",
+   "start": 30.1,
+   "end": 30.32
+  },
+  {
+   "word": "the",
+   "start": 30.32,
+   "end": 30.48
+  },
+  {
+   "word": "credit,",
+   "start": 30.48,
+   "end": 30.8
+  },
+  {
+   "word": "he",
+   "start": 31.18,
+   "end": 31.3
+  },
+  {
+   "word": "says",
+   "start": 31.3,
+   "end": 31.52
+  },
+  {
+   "word": "the",
+   "start": 31.52,
+   "end": 31.72
+  },
+  {
+   "word": "interpretation",
+   "start": 31.72,
+   "end": 32.52
+  },
+  {
+   "word": "comes",
+   "start": 32.52,
+   "end": 33.12
+  },
+  {
+   "word": "from",
+   "start": 33.12,
+   "end": 33.42
+  },
+  {
+   "word": "God,",
+   "start": 33.42,
+   "end": 33.78
+  },
+  {
+   "word": "and",
+   "start": 34.46,
+   "end": 34.66
+  },
+  {
+   "word": "he",
+   "start": 34.66,
+   "end": 34.8
+  },
+  {
+   "word": "proposes",
+   "start": 34.8,
+   "end": 35.54
+  },
+  {
+   "word": "a",
+   "start": 35.54,
+   "end": 35.76
+  },
+  {
+   "word": "plan",
+   "start": 35.76,
+   "end": 36.2
+  },
+  {
+   "word": "to",
+   "start": 36.2,
+   "end": 36.98
+  },
+  {
+   "word": "store",
+   "start": 36.98,
+   "end": 37.4
+  },
+  {
+   "word": "food",
+   "start": 37.4,
+   "end": 37.82
+  },
+  {
+   "word": "during",
+   "start": 37.82,
+   "end": 38.1
+  },
+  {
+   "word": "the",
+   "start": 38.1,
+   "end": 38.24
+  },
+  {
+   "word": "good",
+   "start": 38.24,
+   "end": 38.46
+  },
+  {
+   "word": "years",
+   "start": 38.46,
+   "end": 38.84
+  },
+  {
+   "word": "and",
+   "start": 38.84,
+   "end": 39.36
+  },
+  {
+   "word": "prepare",
+   "start": 39.36,
+   "end": 39.76
+  },
+  {
+   "word": "for",
+   "start": 39.76,
+   "end": 40.1
+  },
+  {
+   "word": "the",
+   "start": 40.1,
+   "end": 40.24
+  },
+  {
+   "word": "famine.",
+   "start": 40.24,
+   "end": 40.66
+  },
+  {
+   "word": "He",
+   "start": 41.4,
+   "end": 41.74
+  },
+  {
+   "word": "is",
+   "start": 41.74,
+   "end": 41.86
+  },
+  {
+   "word": "rewarded",
+   "start": 41.86,
+   "end": 42.38
+  },
+  {
+   "word": "and",
+   "start": 42.38,
+   "end": 42.7
+  },
+  {
+   "word": "elevated",
+   "start": 42.7,
+   "end": 43.26
+  },
+  {
+   "word": "to",
+   "start": 43.26,
+   "end": 43.54
+  },
+  {
+   "word": "the",
+   "start": 43.54,
+   "end": 43.68
+  },
+  {
+   "word": "highest",
+   "start": 43.68,
+   "end": 44.04
+  },
+  {
+   "word": "office",
+   "start": 44.04,
+   "end": 44.46
+  },
+  {
+   "word": "in",
+   "start": 44.46,
+   "end": 44.66
+  },
+  {
+   "word": "the",
+   "start": 44.66,
+   "end": 44.76
+  },
+  {
+   "word": "country",
+   "start": 44.76,
+   "end": 45.1
+  },
+  {
+   "word": "to",
+   "start": 45.1,
+   "end": 45.54
+  },
+  {
+   "word": "oversee",
+   "start": 45.54,
+   "end": 46.0
+  },
+  {
+   "word": "his",
+   "start": 46.0,
+   "end": 46.26
+  },
+  {
+   "word": "plan.",
+   "start": 46.26,
+   "end": 46.7
+  },
+  {
+   "word": "In",
+   "start": 47.82,
+   "end": 47.96
+  },
+  {
+   "word": "Tai",
+   "start": 47.96,
+   "end": 48.18
+  },
+  {
+   "word": "Chi,",
+   "start": 48.18,
+   "end": 48.42
+  },
+  {
+   "word": "power",
+   "start": 48.94,
+   "end": 49.2
+  },
+  {
+   "word": "isn't",
+   "start": 49.2,
+   "end": 49.48
+  },
+  {
+   "word": "about",
+   "start": 49.48,
+   "end": 49.68
+  },
+  {
+   "word": "ego",
+   "start": 49.68,
+   "end": 50.06
+  },
+  {
+   "word": "or",
+   "start": 50.06,
+   "end": 50.38
+  },
+  {
+   "word": "brute",
+   "start": 50.38,
+   "end": 50.6
+  },
+  {
+   "word": "force.",
+   "start": 50.6,
+   "end": 51.02
+  },
+  {
+   "word": "It's",
+   "start": 51.02,
+   "end": 51.96
+  },
+  {
+   "word": "about",
+   "start": 51.96,
+   "end": 52.14
+  },
+  {
+   "word": "awareness,",
+   "start": 52.14,
+   "end": 52.6
+  },
+  {
+   "word": "humility,",
+   "start": 53.2,
+   "end": 53.54
+  },
+  {
+   "word": "and",
+   "start": 53.94,
+   "end": 54.18
+  },
+  {
+   "word": "knowing",
+   "start": 54.18,
+   "end": 54.46
+  },
+  {
+   "word": "how",
+   "start": 54.46,
+   "end": 54.72
+  },
+  {
+   "word": "to",
+   "start": 54.72,
+   "end": 54.9
+  },
+  {
+   "word": "respond.",
+   "start": 54.9,
+   "end": 55.28
+  },
+  {
+   "word": "We",
+   "start": 55.68,
+   "end": 55.74
+  },
+  {
+   "word": "learn",
+   "start": 55.74,
+   "end": 55.94
+  },
+  {
+   "word": "to",
+   "start": 55.94,
+   "end": 56.12
+  },
+  {
+   "word": "listen,",
+   "start": 56.12,
+   "end": 56.44
+  },
+  {
+   "word": "stay",
+   "start": 56.88,
+   "end": 57.1
+  },
+  {
+   "word": "grounded,",
+   "start": 57.1,
+   "end": 57.56
+  },
+  {
+   "word": "and",
+   "start": 57.78,
+   "end": 58.04
+  },
+  {
+   "word": "act",
+   "start": 58.04,
+   "end": 58.36
+  },
+  {
+   "word": "decisively",
+   "start": 58.36,
+   "end": 59.18
+  },
+  {
+   "word": "when",
+   "start": 59.18,
+   "end": 59.38
+  },
+  {
+   "word": "the",
+   "start": 59.38,
+   "end": 59.5
+  },
+  {
+   "word": "moment",
+   "start": 59.5,
+   "end": 59.76
+  },
+  {
+   "word": "comes.",
+   "start": 59.76,
+   "end": 60.26
+  },
+  {
+   "word": "True",
+   "start": 61.48,
+   "end": 61.82
+  },
+  {
+   "word": "strength",
+   "start": 61.82,
+   "end": 62.22
+  },
+  {
+   "word": "isn't",
+   "start": 62.22,
+   "end": 62.5
+  },
+  {
+   "word": "taking",
+   "start": 62.5,
+   "end": 62.84
+  },
+  {
+   "word": "credit",
+   "start": 62.84,
+   "end": 63.26
+  },
+  {
+   "word": "for",
+   "start": 63.26,
+   "end": 63.5
+  },
+  {
+   "word": "what",
+   "start": 63.5,
+   "end": 63.66
+  },
+  {
+   "word": "we",
+   "start": 63.66,
+   "end": 63.82
+  },
+  {
+   "word": "can",
+   "start": 63.82,
+   "end": 63.98
+  },
+  {
+   "word": "do.",
+   "start": 63.98,
+   "end": 64.22
+  },
+  {
+   "word": "It's",
+   "start": 65.08,
+   "end": 65.28
+  },
+  {
+   "word": "recognizing",
+   "start": 65.28,
+   "end": 65.76
+  },
+  {
+   "word": "where",
+   "start": 65.76,
+   "end": 66.22
+  },
+  {
+   "word": "our",
+   "start": 66.22,
+   "end": 66.42
+  },
+  {
+   "word": "strength",
+   "start": 66.42,
+   "end": 66.72
+  },
+  {
+   "word": "comes",
+   "start": 66.72,
+   "end": 67.1
+  },
+  {
+   "word": "from,",
+   "start": 67.1,
+   "end": 67.4
+  },
+  {
+   "word": "and",
+   "start": 68.16,
+   "end": 68.26
+  },
+  {
+   "word": "knowing",
+   "start": 68.26,
+   "end": 68.58
+  },
+  {
+   "word": "how",
+   "start": 68.58,
+   "end": 68.82
+  },
+  {
+   "word": "to",
+   "start": 68.82,
+   "end": 68.94
+  },
+  {
+   "word": "use",
+   "start": 68.94,
+   "end": 69.2
+  },
+  {
+   "word": "it.",
+   "start": 69.2,
+   "end": 69.48
+  },
+  {
+   "word": "Share",
+   "start": 70.66,
+   "end": 71.1
+  },
+  {
+   "word": "this",
+   "start": 71.1,
+   "end": 71.32
+  },
+  {
+   "word": "with",
+   "start": 71.32,
+   "end": 71.54
+  },
+  {
+   "word": "someone",
+   "start": 71.54,
+   "end": 71.96
+  },
+  {
+   "word": "who",
+   "start": 71.96,
+   "end": 72.18
+  },
+  {
+   "word": "inspires",
+   "start": 72.18,
+   "end": 72.66
+  },
+  {
+   "word": "you",
+   "start": 72.66,
+   "end": 73.18
+  },
+  {
+   "word": "to",
+   "start": 73.18,
+   "end": 73.44
+  },
+  {
+   "word": "be",
+   "start": 73.44,
+   "end": 73.64
+  },
+  {
+   "word": "your",
+   "start": 73.64,
+   "end": 73.88
+  },
+  {
+   "word": "best,",
+   "start": 73.88,
+   "end": 74.34
+  },
+  {
+   "word": "and",
+   "start": 74.88,
+   "end": 75.26
+  },
+  {
+   "word": "follow",
+   "start": 75.26,
+   "end": 75.7
+  },
+  {
+   "word": "or",
+   "start": 75.7,
+   "end": 76.08
+  },
+  {
+   "word": "subscribe",
+   "start": 76.08,
+   "end": 76.66
+  },
+  {
+   "word": "for",
+   "start": 76.66,
+   "end": 77.1
+  },
+  {
+   "word": "a",
+   "start": 77.1,
+   "end": 77.24
+  },
+  {
+   "word": "new",
+   "start": 77.24,
+   "end": 77.42
+  },
+  {
+   "word": "Tora",
+   "start": 77.42,
+   "end": 77.78
+  },
+  {
+   "word": "Tai",
+   "start": 77.78,
+   "end": 78.12
+  },
+  {
+   "word": "Chi",
+   "start": 78.12,
+   "end": 78.42
+  },
+  {
+   "word": "every",
+   "start": 78.42,
+   "end": 78.84
+  },
+  {
+   "word": "week.",
+   "start": 78.84,
+   "end": 79.2
+  }
+ ]
+}
