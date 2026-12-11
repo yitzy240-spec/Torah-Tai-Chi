@@ -120,6 +120,7 @@ def test_seedance_request_logs_frame_url_and_prompt_hash():
         payload["prompt"].encode()).hexdigest()
     assert d["prompt_head"] == payload["prompt"][:500]
     assert d["lock_flags"]["logo"] is True
+    assert d["spoken_text"] == [payload["prompt"].split('Character speaks: "')[1].split('"\n')[0]]
 
 
 @pytest.mark.asyncio

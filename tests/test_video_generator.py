@@ -518,3 +518,13 @@ async def test_generate_clip_with_meta_resumes_from_task_id():
         assert task_id == "t-resume"
         assert dest.read_bytes() == b"resumed"
         dest.unlink()
+
+
+def test_spoken_text_in_prompt_returns_each_speech_block():
+    from src.video_generator import spoken_text_in_prompt, _inject_sentence_beats
+    three = "One. Two. Three."
+    assert spoken_text_in_prompt(_inject_sentence_beats(three)) == ["One.", "Two.", "Three."]
+    single = "What is the real HAH-noo-kah miracle? Was it the few Mack-a-bees?"
+    assert spoken_text_in_prompt("scene\n\n" + _inject_sentence_beats(single) + "Delivery: x") == [single]
+    assert spoken_text_in_prompt("") == []
+    assert spoken_text_in_prompt(None) == []
