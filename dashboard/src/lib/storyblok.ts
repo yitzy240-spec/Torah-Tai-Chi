@@ -184,12 +184,28 @@ const _folderIdCache: Record<string, number> = {};
 
 async function getFolderId(slug: string): Promise<number> {
   if (_folderIdCache[slug]) return _folderIdCache[slug];
-  const data = await mapiGet('/stories/', { starts_with: slug, is_folder: '1', per_page: '25' });
-  for (const s of data.stories ?? []) {
-    if (s.slug === slug) {
-      _folderIdCache[slug] = s.id;
-      return s.id;
+  // Storyblok's Management API ignores `is_folder` on the stories list, so the
+  // response also contains the folder's children (newest first). Once a folder
+  // had 25+ newer children the folder itself fell onto page 2 and new articles
+  // failed with "Storyblok folder not found: articles" (Dec 16, 2026).
+  // `folder_only=1` is honoured and returns only folders. Page through results
+  // and require `is_folder` as a safeguard in case that ever changes too.
+  const perPage = 100;
+  for (let page = 1; page <= 20; page++) {
+    const data = await mapiGet('/stories/', {
+      starts_with: slug,
+      folder_only: '1',
+      per_page: String(perPage),
+      page: String(page),
+    });
+    const stories: { id: number; slug: string; is_folder?: boolean }[] = data.stories ?? [];
+    for (const s of stories) {
+      if (s.slug === slug && s.is_folder !== false) {
+        _folderIdCache[slug] = s.id;
+        return s.id;
+      }
     }
+    if (stories.length < perPage) break;
   }
   throw new Error(`Storyblok folder not found: ${slug}`);
 }
