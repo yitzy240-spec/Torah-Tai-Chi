@@ -148,6 +148,21 @@ _ABBREV_MASK = re.compile(r'\b(Dr|Mr|Mrs|Ms|St|Sr|Jr|vs|etc)\.(\s+)(?=[A-Z])')
 _SENTENCE_SPLIT = re.compile(r'(?<=[.!])\s+(?=[A-Z])')
 
 
+_SPEECH_LINE = re.compile(r'^Character speaks: "(.*)"$', re.MULTILINE)
+
+
+def spoken_text_in_prompt(prompt: str) -> list[str]:
+    """The exact words Seedance is told to speak, one entry per
+    `Character speaks:` block (after normalize_voiceover_for_tts).
+
+    Logged with every Seedance request: the log keeps only the first 500
+    prompt characters, and the speech sits after them, so "what exactly did
+    Rav Eli get told to say in version N?" (Chanukah 2026-12-02/03, 17
+    re-renders) otherwise has to be rebuilt from the clips table.
+    """
+    return _SPEECH_LINE.findall(prompt or "")
+
+
 def _inject_sentence_beats(voiceover: str) -> str:
     """Render a voiceover as one or more `Character speaks: "..."` blocks
     with the verified beat line between adjacent sentences.
