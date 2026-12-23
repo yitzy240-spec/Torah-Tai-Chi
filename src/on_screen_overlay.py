@@ -17,10 +17,10 @@ This module:
   * puts a short hook (first ~3s) that clears the face: above the head
     when there is room under the 14% safe line, otherwise in the
     lower-middle safe zone
-  * while the hook is on screen, spoken caption words that repeat the
-    hook are suppressed so the same words are not shown twice; spoken
-    words the hook no longer covers stay captioned; full captions resume
-    at hook end
+  * spoken caption words that repeat the hook are suppressed so the
+    same words are not shown twice, including hook words still being
+    spoken after the hook leaves; spoken words the hook no longer
+    covers stay captioned
   * keeps phrases like "Tai Chi" / "Torah Tai Chi" together, merges
     one-word tails, and holds each cue on screen for at least ~0.4s
   * uses bundled Inter Bold with a thick black outline (hook in brand gold)
@@ -725,7 +725,7 @@ def suppress_captions_during_hook(
     hook_end: float | None,
     hook_text: str = "",
 ) -> list[dict[str, Any]]:
-    """Hide caption words the hook already shows, only while it is on screen.
+    """Hide every spoken caption word that the hook already shows.
 
     The hook and the spoken captions sit in different parts of the safe
     zone (layout already prevents the boxes overlapping). #38 dropped
@@ -733,16 +733,22 @@ def suppress_captions_during_hook(
     appear twice (Yonah, Vayishlach). That time-window also deleted
     spoken words the hook no longer contains after an edit.
 
-    This keeps that content rule, but matches words instead of dropping
-    the whole window:
+    #44 matched words instead of dropping the whole window, but only
+    consumed hook words that started before hook end. When the hook
+    question was still being spoken after 3s, its tail came back as a
+    white caption right after the hook left (Yonah, Vayechi, Dec 23:
+    "would you say?").
 
     * Hook tokens are consumed in order from the start of the spoken
       captions (case/punctuation-insensitive). A shortened hook that
       is a prefix of the speech keeps the remainder, at the remaining
       words' times (even split across the original cue if needed).
-    * A cue is omitted only when every word in it is consumed. Words
-      after hook_end are never consumed, so a cue that straddles the
-      3s boundary can keep its tail.
+    * Consumption continues past hook end while the spoken words keep
+      matching the rest of the hook, so hook words spoken after the
+      hook disappears are not shown again. Once every hook token is
+      consumed, later captions are untouched, even if they repeat
+      hook words.
+    * A cue is omitted only when every word in it is consumed.
     * If the hook is empty, or its first token is not a prefix of the
       speech (an unrelated line, or the same words in a different
       order), nothing is dropped — two different texts on screen is
@@ -761,8 +767,7 @@ def suppress_captions_during_hook(
     for cue in cues:
         start = float(cue["start"])
         end = float(cue["end"])
-        # Cues that begin at or after hook end are never trimmed.
-        if start + 1e-9 >= float(hook_end) or not consuming or not remaining:
+        if not consuming or not remaining:
             kept.append(dict(cue))
             continue
         timed = even_word_timings(str(cue.get("text") or ""), start, end)
@@ -772,22 +777,18 @@ def suppress_captions_during_hook(
         kept_words: list[dict[str, Any]] = []
         for word in timed:
             tokens = hook_match_tokens(word["word"])
-            in_window = float(word["start"]) + 1e-9 < float(hook_end)
             if (
                 consuming
                 and remaining
-                and in_window
                 and tokens
                 and remaining[: len(tokens)] == tokens
             ):
                 del remaining[: len(tokens)]
                 continue
-            if tokens and consuming and in_window and remaining:
+            if tokens and consuming and remaining:
                 # First mismatch: this is not (or is no longer) a hook
                 # prefix. Keep the rest of the stream, including later
                 # words that happen to also appear in the hook.
-                consuming = False
-            if not in_window:
                 consuming = False
             kept_words.append(word)
         if not kept_words:
