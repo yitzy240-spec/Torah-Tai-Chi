@@ -242,15 +242,15 @@ def test_shortened_hook_still_captions_the_uncovered_words():
     assert [c["text"] for c in out] == ["Then sold him.", "Over a coat -"]
     assert out[0]["start"] == pytest.approx(2.4)
     assert out[0]["end"] == pytest.approx(3.6)
-    # The same speech with the full first-sentence hook hides "Then sold him."
-    # during the window, but keeps the tail of that cue after hook end.
+    # The same speech with the full first-sentence hook hides all of
+    # "Then sold him.", including "him." spoken after hook end: the hook
+    # already showed it (Vayechi repeat, Dec 23).
     full = suppress_captions_during_hook(
         cues, hook_end=3.0, hook_text=VAYEISHEV_SPEECH_HOOK,
     )
-    assert [c["text"] for c in full] == ["him.", "Over a coat -"]
-    # 3 words even-split 2.4-3.6; "him." is the last word, starting at 3.2.
-    assert full[0]["start"] == pytest.approx(3.2)
-    assert full[0]["end"] == pytest.approx(3.6)
+    assert [c["text"] for c in full] == ["Over a coat -"]
+    assert full[0]["start"] == pytest.approx(3.6)
+    assert full[0]["end"] == pytest.approx(5.0)
 
 
 def test_shortened_hook_trims_a_partial_cue():

@@ -1,0 +1,2262 @@
+{
+ "clips": [
+  {
+   "index": 0,
+   "voiceover": "Imagine your final minutes with family. What would you say? In this week's Torah portion, Jacob, on his deathbed, doesn't read a will. He gives blessings.",
+   "duration_s": 10
+  },
+  {
+   "index": 1,
+   "voiceover": "He gathers his children and grandchildren and speaks to each one about who they are and who they can become.",
+   "duration_s": 8
+  },
+  {
+   "index": 2,
+   "voiceover": "In Tai Chi, knowledge is passed down across generations in much the same way: not just through words, but through movement, practice and example. Our greatest legacy isn't what we leave behind. It's what we leave within others.",
+   "duration_s": 15
+  },
+  {
+   "index": 3,
+   "voiceover": "Send this to someone whose wisdom shaped your life\u2014and follow or subscribe for a new Torah Tai Chi every week.",
+   "duration_s": 8
+  }
+ ],
+ "hook_text": "Imagine your final minutes with family. What would you say?",
+ "caption_override": "",
+ "duration": 45.131,
+ "content_end": 40.131,
+ "silences": [
+  [
+   1.784312,
+   2.811708
+  ],
+  [
+   3.545437,
+   4.266042
+  ],
+  [
+   6.923917,
+   7.240354
+  ],
+  [
+   8.146146,
+   8.962667
+  ],
+  [
+   9.691625,
+   10.340375
+  ],
+  [
+   12.561458,
+   12.92525
+  ],
+  [
+   14.192812,
+   14.631854
+  ],
+  [
+   15.663917,
+   16.222104
+  ],
+  [
+   17.352687,
+   18.530667
+  ],
+  [
+   19.203708,
+   19.529729
+  ],
+  [
+   22.72825,
+   23.045437
+  ],
+  [
+   25.018687,
+   25.530333
+  ],
+  [
+   26.579479,
+   27.492875
+  ],
+  [
+   29.872438,
+   31.217771
+  ],
+  [
+   32.586208,
+   33.789271
+  ],
+  [
+   36.511771,
+   37.078292
+  ],
+  [
+   38.575792,
+   39.064083
+  ],
+  [
+   40.864667,
+   45.141333
+  ]
+ ],
+ "recognized_primed": [
+  {
+   "word": "Imagine",
+   "start": 0.0,
+   "end": 0.24
+  },
+  {
+   "word": "your",
+   "start": 0.24,
+   "end": 0.5
+  },
+  {
+   "word": "final",
+   "start": 0.5,
+   "end": 0.82
+  },
+  {
+   "word": "minutes",
+   "start": 0.82,
+   "end": 1.12
+  },
+  {
+   "word": "with",
+   "start": 1.12,
+   "end": 1.34
+  },
+  {
+   "word": "family.",
+   "start": 1.34,
+   "end": 1.74
+  },
+  {
+   "word": "What",
+   "start": 2.66,
+   "end": 2.9
+  },
+  {
+   "word": "would",
+   "start": 2.9,
+   "end": 3.04
+  },
+  {
+   "word": "you",
+   "start": 3.04,
+   "end": 3.18
+  },
+  {
+   "word": "say?",
+   "start": 3.18,
+   "end": 3.46
+  },
+  {
+   "word": "In",
+   "start": 4.22,
+   "end": 4.32
+  },
+  {
+   "word": "this",
+   "start": 4.32,
+   "end": 4.5
+  },
+  {
+   "word": "week's",
+   "start": 4.5,
+   "end": 4.88
+  },
+  {
+   "word": "Torah",
+   "start": 4.88,
+   "end": 5.08
+  },
+  {
+   "word": "portion,",
+   "start": 5.08,
+   "end": 5.5
+  },
+  {
+   "word": "Jacob,",
+   "start": 5.7,
+   "end": 5.98
+  },
+  {
+   "word": "on",
+   "start": 6.14,
+   "end": 6.24
+  },
+  {
+   "word": "his",
+   "start": 6.24,
+   "end": 6.36
+  },
+  {
+   "word": "deathbed,",
+   "start": 6.36,
+   "end": 6.88
+  },
+  {
+   "word": "doesn't",
+   "start": 7.24,
+   "end": 7.48
+  },
+  {
+   "word": "read",
+   "start": 7.48,
+   "end": 7.62
+  },
+  {
+   "word": "a",
+   "start": 7.62,
+   "end": 7.74
+  },
+  {
+   "word": "will.",
+   "start": 7.74,
+   "end": 7.98
+  },
+  {
+   "word": "He",
+   "start": 8.84,
+   "end": 9.0
+  },
+  {
+   "word": "gives",
+   "start": 9.0,
+   "end": 9.18
+  },
+  {
+   "word": "blessings.",
+   "start": 9.18,
+   "end": 9.62
+  },
+  {
+   "word": "He",
+   "start": 10.22,
+   "end": 10.4
+  },
+  {
+   "word": "gathers",
+   "start": 10.4,
+   "end": 10.74
+  },
+  {
+   "word": "his",
+   "start": 10.74,
+   "end": 10.98
+  },
+  {
+   "word": "children",
+   "start": 10.98,
+   "end": 11.42
+  },
+  {
+   "word": "and",
+   "start": 11.42,
+   "end": 11.72
+  },
+  {
+   "word": "grandchildren",
+   "start": 11.72,
+   "end": 12.18
+  },
+  {
+   "word": "and",
+   "start": 12.18,
+   "end": 12.98
+  },
+  {
+   "word": "speaks",
+   "start": 12.98,
+   "end": 13.24
+  },
+  {
+   "word": "to",
+   "start": 13.24,
+   "end": 13.48
+  },
+  {
+   "word": "each",
+   "start": 13.48,
+   "end": 13.72
+  },
+  {
+   "word": "one",
+   "start": 13.72,
+   "end": 14.08
+  },
+  {
+   "word": "about",
+   "start": 14.08,
+   "end": 14.78
+  },
+  {
+   "word": "who",
+   "start": 14.78,
+   "end": 15.06
+  },
+  {
+   "word": "they",
+   "start": 15.06,
+   "end": 15.24
+  },
+  {
+   "word": "are",
+   "start": 15.24,
+   "end": 15.52
+  },
+  {
+   "word": "and",
+   "start": 15.52,
+   "end": 16.28
+  },
+  {
+   "word": "who",
+   "start": 16.28,
+   "end": 16.5
+  },
+  {
+   "word": "they",
+   "start": 16.5,
+   "end": 16.68
+  },
+  {
+   "word": "can",
+   "start": 16.68,
+   "end": 16.86
+  },
+  {
+   "word": "become.",
+   "start": 16.86,
+   "end": 17.24
+  },
+  {
+   "word": "In",
+   "start": 18.48,
+   "end": 18.6
+  },
+  {
+   "word": "Tai",
+   "start": 18.6,
+   "end": 18.82
+  },
+  {
+   "word": "Chi,",
+   "start": 18.82,
+   "end": 19.04
+  },
+  {
+   "word": "knowledge",
+   "start": 19.58,
+   "end": 19.82
+  },
+  {
+   "word": "is",
+   "start": 19.82,
+   "end": 20.02
+  },
+  {
+   "word": "passed",
+   "start": 20.02,
+   "end": 20.26
+  },
+  {
+   "word": "down",
+   "start": 20.26,
+   "end": 20.58
+  },
+  {
+   "word": "across",
+   "start": 20.58,
+   "end": 20.86
+  },
+  {
+   "word": "generations",
+   "start": 20.86,
+   "end": 21.5
+  },
+  {
+   "word": "in",
+   "start": 21.5,
+   "end": 21.74
+  },
+  {
+   "word": "much",
+   "start": 21.74,
+   "end": 21.92
+  },
+  {
+   "word": "the",
+   "start": 21.92,
+   "end": 22.14
+  },
+  {
+   "word": "same",
+   "start": 22.14,
+   "end": 22.36
+  },
+  {
+   "word": "way,",
+   "start": 22.36,
+   "end": 22.64
+  },
+  {
+   "word": "not",
+   "start": 22.96,
+   "end": 23.16
+  },
+  {
+   "word": "just",
+   "start": 23.16,
+   "end": 23.36
+  },
+  {
+   "word": "through",
+   "start": 23.36,
+   "end": 23.62
+  },
+  {
+   "word": "words,",
+   "start": 23.62,
+   "end": 23.92
+  },
+  {
+   "word": "but",
+   "start": 24.26,
+   "end": 24.34
+  },
+  {
+   "word": "through",
+   "start": 24.34,
+   "end": 24.52
+  },
+  {
+   "word": "movement,",
+   "start": 24.52,
+   "end": 24.94
+  },
+  {
+   "word": "practice",
+   "start": 25.32,
+   "end": 25.8
+  },
+  {
+   "word": "and",
+   "start": 25.8,
+   "end": 26.06
+  },
+  {
+   "word": "example.",
+   "start": 26.06,
+   "end": 26.54
+  },
+  {
+   "word": "Our",
+   "start": 27.34,
+   "end": 27.58
+  },
+  {
+   "word": "greatest",
+   "start": 27.58,
+   "end": 27.88
+  },
+  {
+   "word": "legacy",
+   "start": 27.88,
+   "end": 28.42
+  },
+  {
+   "word": "isn't",
+   "start": 28.42,
+   "end": 28.8
+  },
+  {
+   "word": "what",
+   "start": 28.8,
+   "end": 28.94
+  },
+  {
+   "word": "we",
+   "start": 28.94,
+   "end": 29.1
+  },
+  {
+   "word": "leave",
+   "start": 29.1,
+   "end": 29.3
+  },
+  {
+   "word": "behind.",
+   "start": 29.3,
+   "end": 29.8
+  },
+  {
+   "word": "It's",
+   "start": 30.58,
+   "end": 31.34
+  },
+  {
+   "word": "what",
+   "start": 31.34,
+   "end": 31.46
+  },
+  {
+   "word": "we",
+   "start": 31.46,
+   "end": 31.62
+  },
+  {
+   "word": "leave",
+   "start": 31.62,
+   "end": 31.86
+  },
+  {
+   "word": "within",
+   "start": 31.86,
+   "end": 32.24
+  },
+  {
+   "word": "others.",
+   "start": 32.24,
+   "end": 32.64
+  },
+  {
+   "word": "Send",
+   "start": 33.62,
+   "end": 33.94
+  },
+  {
+   "word": "this",
+   "start": 33.94,
+   "end": 34.2
+  },
+  {
+   "word": "to",
+   "start": 34.2,
+   "end": 34.4
+  },
+  {
+   "word": "someone",
+   "start": 34.4,
+   "end": 34.8
+  },
+  {
+   "word": "whose",
+   "start": 34.8,
+   "end": 35.12
+  },
+  {
+   "word": "wisdom",
+   "start": 35.12,
+   "end": 35.52
+  },
+  {
+   "word": "shaped",
+   "start": 35.52,
+   "end": 35.94
+  },
+  {
+   "word": "your",
+   "start": 35.94,
+   "end": 36.2
+  },
+  {
+   "word": "life",
+   "start": 36.2,
+   "end": 36.64
+  },
+  {
+   "word": "and",
+   "start": 36.64,
+   "end": 37.14
+  },
+  {
+   "word": "follow",
+   "start": 37.14,
+   "end": 37.58
+  },
+  {
+   "word": "or",
+   "start": 37.58,
+   "end": 37.9
+  },
+  {
+   "word": "subscribe",
+   "start": 37.9,
+   "end": 38.4
+  },
+  {
+   "word": "for",
+   "start": 38.4,
+   "end": 39.1
+  },
+  {
+   "word": "a",
+   "start": 39.1,
+   "end": 39.22
+  },
+  {
+   "word": "new",
+   "start": 39.22,
+   "end": 39.42
+  },
+  {
+   "word": "Tori",
+   "start": 39.42,
+   "end": 39.74
+  },
+  {
+   "word": "Tai",
+   "start": 39.74,
+   "end": 39.96
+  },
+  {
+   "word": "Chi",
+   "start": 39.96,
+   "end": 40.18
+  }
+ ],
+ "recognized_unprimed": [
+  {
+   "word": "Imagine",
+   "start": 0.0,
+   "end": 0.24
+  },
+  {
+   "word": "your",
+   "start": 0.24,
+   "end": 0.5
+  },
+  {
+   "word": "final",
+   "start": 0.5,
+   "end": 0.82
+  },
+  {
+   "word": "minutes",
+   "start": 0.82,
+   "end": 1.12
+  },
+  {
+   "word": "with",
+   "start": 1.12,
+   "end": 1.34
+  },
+  {
+   "word": "family.",
+   "start": 1.34,
+   "end": 1.74
+  },
+  {
+   "word": "What",
+   "start": 2.66,
+   "end": 2.9
+  },
+  {
+   "word": "would",
+   "start": 2.9,
+   "end": 3.04
+  },
+  {
+   "word": "you",
+   "start": 3.04,
+   "end": 3.18
+  },
+  {
+   "word": "say?",
+   "start": 3.18,
+   "end": 3.46
+  },
+  {
+   "word": "In",
+   "start": 4.22,
+   "end": 4.32
+  },
+  {
+   "word": "this",
+   "start": 4.32,
+   "end": 4.48
+  },
+  {
+   "word": "week's",
+   "start": 4.48,
+   "end": 4.86
+  },
+  {
+   "word": "Torah",
+   "start": 4.86,
+   "end": 5.06
+  },
+  {
+   "word": "portion,",
+   "start": 5.06,
+   "end": 5.5
+  },
+  {
+   "word": "Jacob",
+   "start": 5.68,
+   "end": 5.96
+  },
+  {
+   "word": "on",
+   "start": 5.96,
+   "end": 6.24
+  },
+  {
+   "word": "his",
+   "start": 6.24,
+   "end": 6.36
+  },
+  {
+   "word": "deathbed,",
+   "start": 6.36,
+   "end": 6.92
+  },
+  {
+   "word": "doesn't",
+   "start": 7.28,
+   "end": 7.5
+  },
+  {
+   "word": "read",
+   "start": 7.5,
+   "end": 7.62
+  },
+  {
+   "word": "a",
+   "start": 7.62,
+   "end": 7.74
+  },
+  {
+   "word": "will,",
+   "start": 7.74,
+   "end": 7.98
+  },
+  {
+   "word": "he",
+   "start": 8.82,
+   "end": 9.0
+  },
+  {
+   "word": "gives",
+   "start": 9.0,
+   "end": 9.2
+  },
+  {
+   "word": "blessings.",
+   "start": 9.2,
+   "end": 9.62
+  },
+  {
+   "word": "He",
+   "start": 10.2,
+   "end": 10.4
+  },
+  {
+   "word": "gathers",
+   "start": 10.4,
+   "end": 10.74
+  },
+  {
+   "word": "his",
+   "start": 10.74,
+   "end": 10.98
+  },
+  {
+   "word": "children",
+   "start": 10.98,
+   "end": 11.42
+  },
+  {
+   "word": "and",
+   "start": 11.42,
+   "end": 11.72
+  },
+  {
+   "word": "grandchildren",
+   "start": 11.72,
+   "end": 12.2
+  },
+  {
+   "word": "and",
+   "start": 12.72,
+   "end": 12.98
+  },
+  {
+   "word": "speaks",
+   "start": 12.98,
+   "end": 13.24
+  },
+  {
+   "word": "to",
+   "start": 13.24,
+   "end": 13.48
+  },
+  {
+   "word": "each",
+   "start": 13.48,
+   "end": 13.72
+  },
+  {
+   "word": "one",
+   "start": 13.72,
+   "end": 14.08
+  },
+  {
+   "word": "about",
+   "start": 14.08,
+   "end": 14.8
+  },
+  {
+   "word": "who",
+   "start": 14.8,
+   "end": 15.06
+  },
+  {
+   "word": "they",
+   "start": 15.06,
+   "end": 15.24
+  },
+  {
+   "word": "are",
+   "start": 15.24,
+   "end": 15.52
+  },
+  {
+   "word": "and",
+   "start": 16.04,
+   "end": 16.3
+  },
+  {
+   "word": "who",
+   "start": 16.3,
+   "end": 16.5
+  },
+  {
+   "word": "they",
+   "start": 16.5,
+   "end": 16.68
+  },
+  {
+   "word": "can",
+   "start": 16.68,
+   "end": 16.86
+  },
+  {
+   "word": "become.",
+   "start": 16.86,
+   "end": 17.24
+  },
+  {
+   "word": "In",
+   "start": 18.46,
+   "end": 18.62
+  },
+  {
+   "word": "Tai",
+   "start": 18.62,
+   "end": 18.82
+  },
+  {
+   "word": "Chi,",
+   "start": 18.82,
+   "end": 19.04
+  },
+  {
+   "word": "knowledge",
+   "start": 19.58,
+   "end": 19.82
+  },
+  {
+   "word": "is",
+   "start": 19.82,
+   "end": 20.02
+  },
+  {
+   "word": "passed",
+   "start": 20.02,
+   "end": 20.26
+  },
+  {
+   "word": "down",
+   "start": 20.26,
+   "end": 20.58
+  },
+  {
+   "word": "across",
+   "start": 20.58,
+   "end": 20.86
+  },
+  {
+   "word": "generations",
+   "start": 20.86,
+   "end": 21.5
+  },
+  {
+   "word": "in",
+   "start": 21.5,
+   "end": 21.74
+  },
+  {
+   "word": "much",
+   "start": 21.74,
+   "end": 21.92
+  },
+  {
+   "word": "the",
+   "start": 21.92,
+   "end": 22.14
+  },
+  {
+   "word": "same",
+   "start": 22.14,
+   "end": 22.38
+  },
+  {
+   "word": "way,",
+   "start": 22.38,
+   "end": 22.66
+  },
+  {
+   "word": "not",
+   "start": 22.96,
+   "end": 23.16
+  },
+  {
+   "word": "just",
+   "start": 23.16,
+   "end": 23.38
+  },
+  {
+   "word": "through",
+   "start": 23.38,
+   "end": 23.62
+  },
+  {
+   "word": "words,",
+   "start": 23.62,
+   "end": 23.94
+  },
+  {
+   "word": "but",
+   "start": 24.26,
+   "end": 24.34
+  },
+  {
+   "word": "through",
+   "start": 24.34,
+   "end": 24.52
+  },
+  {
+   "word": "movement,",
+   "start": 24.52,
+   "end": 24.94
+  },
+  {
+   "word": "practice,",
+   "start": 25.3,
+   "end": 25.8
+  },
+  {
+   "word": "and",
+   "start": 26.0,
+   "end": 26.06
+  },
+  {
+   "word": "example.",
+   "start": 26.06,
+   "end": 26.54
+  },
+  {
+   "word": "Our",
+   "start": 26.54,
+   "end": 27.56
+  },
+  {
+   "word": "greatest",
+   "start": 27.56,
+   "end": 27.88
+  },
+  {
+   "word": "legacy",
+   "start": 27.88,
+   "end": 28.44
+  },
+  {
+   "word": "isn't",
+   "start": 28.44,
+   "end": 28.78
+  },
+  {
+   "word": "what",
+   "start": 28.78,
+   "end": 28.96
+  },
+  {
+   "word": "we",
+   "start": 28.96,
+   "end": 29.1
+  },
+  {
+   "word": "leave",
+   "start": 29.1,
+   "end": 29.3
+  },
+  {
+   "word": "behind.",
+   "start": 29.3,
+   "end": 29.8
+  },
+  {
+   "word": "It's",
+   "start": 30.74,
+   "end": 31.34
+  },
+  {
+   "word": "what",
+   "start": 31.34,
+   "end": 31.46
+  },
+  {
+   "word": "we",
+   "start": 31.46,
+   "end": 31.62
+  },
+  {
+   "word": "leave",
+   "start": 31.62,
+   "end": 31.88
+  },
+  {
+   "word": "within",
+   "start": 31.88,
+   "end": 32.24
+  },
+  {
+   "word": "others.",
+   "start": 32.24,
+   "end": 32.58
+  },
+  {
+   "word": "Send",
+   "start": 33.64,
+   "end": 33.94
+  },
+  {
+   "word": "this",
+   "start": 33.94,
+   "end": 34.18
+  },
+  {
+   "word": "to",
+   "start": 34.18,
+   "end": 34.4
+  },
+  {
+   "word": "someone",
+   "start": 34.4,
+   "end": 34.8
+  },
+  {
+   "word": "whose",
+   "start": 34.8,
+   "end": 35.14
+  },
+  {
+   "word": "wisdom",
+   "start": 35.14,
+   "end": 35.52
+  },
+  {
+   "word": "shaped",
+   "start": 35.52,
+   "end": 35.94
+  },
+  {
+   "word": "your",
+   "start": 35.94,
+   "end": 36.2
+  },
+  {
+   "word": "life",
+   "start": 36.2,
+   "end": 36.64
+  },
+  {
+   "word": "and",
+   "start": 36.64,
+   "end": 37.14
+  },
+  {
+   "word": "follow",
+   "start": 37.14,
+   "end": 37.56
+  },
+  {
+   "word": "or",
+   "start": 37.56,
+   "end": 37.9
+  },
+  {
+   "word": "subscribe",
+   "start": 37.9,
+   "end": 38.42
+  },
+  {
+   "word": "for",
+   "start": 38.42,
+   "end": 39.1
+  },
+  {
+   "word": "a",
+   "start": 39.1,
+   "end": 39.22
+  },
+  {
+   "word": "new",
+   "start": 39.22,
+   "end": 39.4
+  },
+  {
+   "word": "Torah",
+   "start": 39.4,
+   "end": 39.7
+  },
+  {
+   "word": "Taichi",
+   "start": 39.7,
+   "end": 40.14
+  }
+ ],
+ "recognized_checked": [
+  {
+   "word": "Imagine",
+   "start": 0.0,
+   "end": 0.24
+  },
+  {
+   "word": "your",
+   "start": 0.24,
+   "end": 0.5
+  },
+  {
+   "word": "final",
+   "start": 0.5,
+   "end": 0.82
+  },
+  {
+   "word": "minutes",
+   "start": 0.82,
+   "end": 1.12
+  },
+  {
+   "word": "with",
+   "start": 1.12,
+   "end": 1.34
+  },
+  {
+   "word": "family.",
+   "start": 1.34,
+   "end": 1.74
+  },
+  {
+   "word": "What",
+   "start": 2.66,
+   "end": 2.9
+  },
+  {
+   "word": "would",
+   "start": 2.9,
+   "end": 3.04
+  },
+  {
+   "word": "you",
+   "start": 3.04,
+   "end": 3.18
+  },
+  {
+   "word": "say?",
+   "start": 3.18,
+   "end": 3.46
+  },
+  {
+   "word": "In",
+   "start": 4.22,
+   "end": 4.32
+  },
+  {
+   "word": "this",
+   "start": 4.32,
+   "end": 4.5
+  },
+  {
+   "word": "week's",
+   "start": 4.5,
+   "end": 4.88
+  },
+  {
+   "word": "Torah",
+   "start": 4.88,
+   "end": 5.08
+  },
+  {
+   "word": "portion,",
+   "start": 5.08,
+   "end": 5.5
+  },
+  {
+   "word": "Jacob,",
+   "start": 5.7,
+   "end": 5.98
+  },
+  {
+   "word": "on",
+   "start": 6.14,
+   "end": 6.24
+  },
+  {
+   "word": "his",
+   "start": 6.24,
+   "end": 6.36
+  },
+  {
+   "word": "deathbed,",
+   "start": 6.36,
+   "end": 6.88
+  },
+  {
+   "word": "doesn't",
+   "start": 7.24,
+   "end": 7.48
+  },
+  {
+   "word": "read",
+   "start": 7.48,
+   "end": 7.62
+  },
+  {
+   "word": "a",
+   "start": 7.62,
+   "end": 7.74
+  },
+  {
+   "word": "will.",
+   "start": 7.74,
+   "end": 7.98
+  },
+  {
+   "word": "He",
+   "start": 8.84,
+   "end": 9.0
+  },
+  {
+   "word": "gives",
+   "start": 9.0,
+   "end": 9.18
+  },
+  {
+   "word": "blessings.",
+   "start": 9.18,
+   "end": 9.62
+  },
+  {
+   "word": "He",
+   "start": 10.22,
+   "end": 10.4
+  },
+  {
+   "word": "gathers",
+   "start": 10.4,
+   "end": 10.74
+  },
+  {
+   "word": "his",
+   "start": 10.74,
+   "end": 10.98
+  },
+  {
+   "word": "children",
+   "start": 10.98,
+   "end": 11.42
+  },
+  {
+   "word": "and",
+   "start": 11.42,
+   "end": 11.72
+  },
+  {
+   "word": "grandchildren",
+   "start": 11.72,
+   "end": 12.18
+  },
+  {
+   "word": "and",
+   "start": 12.18,
+   "end": 12.98
+  },
+  {
+   "word": "speaks",
+   "start": 12.98,
+   "end": 13.24
+  },
+  {
+   "word": "to",
+   "start": 13.24,
+   "end": 13.48
+  },
+  {
+   "word": "each",
+   "start": 13.48,
+   "end": 13.72
+  },
+  {
+   "word": "one",
+   "start": 13.72,
+   "end": 14.08
+  },
+  {
+   "word": "about",
+   "start": 14.08,
+   "end": 14.78
+  },
+  {
+   "word": "who",
+   "start": 14.78,
+   "end": 15.06
+  },
+  {
+   "word": "they",
+   "start": 15.06,
+   "end": 15.24
+  },
+  {
+   "word": "are",
+   "start": 15.24,
+   "end": 15.52
+  },
+  {
+   "word": "and",
+   "start": 15.52,
+   "end": 16.28
+  },
+  {
+   "word": "who",
+   "start": 16.28,
+   "end": 16.5
+  },
+  {
+   "word": "they",
+   "start": 16.5,
+   "end": 16.68
+  },
+  {
+   "word": "can",
+   "start": 16.68,
+   "end": 16.86
+  },
+  {
+   "word": "become.",
+   "start": 16.86,
+   "end": 17.24
+  },
+  {
+   "word": "In",
+   "start": 18.48,
+   "end": 18.6
+  },
+  {
+   "word": "Tai",
+   "start": 18.6,
+   "end": 18.82
+  },
+  {
+   "word": "Chi,",
+   "start": 18.82,
+   "end": 19.04
+  },
+  {
+   "word": "knowledge",
+   "start": 19.58,
+   "end": 19.82
+  },
+  {
+   "word": "is",
+   "start": 19.82,
+   "end": 20.02
+  },
+  {
+   "word": "passed",
+   "start": 20.02,
+   "end": 20.26
+  },
+  {
+   "word": "down",
+   "start": 20.26,
+   "end": 20.58
+  },
+  {
+   "word": "across",
+   "start": 20.58,
+   "end": 20.86
+  },
+  {
+   "word": "generations",
+   "start": 20.86,
+   "end": 21.5
+  },
+  {
+   "word": "in",
+   "start": 21.5,
+   "end": 21.74
+  },
+  {
+   "word": "much",
+   "start": 21.74,
+   "end": 21.92
+  },
+  {
+   "word": "the",
+   "start": 21.92,
+   "end": 22.14
+  },
+  {
+   "word": "same",
+   "start": 22.14,
+   "end": 22.36
+  },
+  {
+   "word": "way,",
+   "start": 22.36,
+   "end": 22.64
+  },
+  {
+   "word": "not",
+   "start": 22.96,
+   "end": 23.16
+  },
+  {
+   "word": "just",
+   "start": 23.16,
+   "end": 23.36
+  },
+  {
+   "word": "through",
+   "start": 23.36,
+   "end": 23.62
+  },
+  {
+   "word": "words,",
+   "start": 23.62,
+   "end": 23.92
+  },
+  {
+   "word": "but",
+   "start": 24.26,
+   "end": 24.34
+  },
+  {
+   "word": "through",
+   "start": 24.34,
+   "end": 24.52
+  },
+  {
+   "word": "movement,",
+   "start": 24.52,
+   "end": 24.94
+  },
+  {
+   "word": "practice",
+   "start": 25.32,
+   "end": 25.8
+  },
+  {
+   "word": "and",
+   "start": 25.8,
+   "end": 26.06
+  },
+  {
+   "word": "example.",
+   "start": 26.06,
+   "end": 26.54
+  },
+  {
+   "word": "Our",
+   "start": 27.34,
+   "end": 27.58
+  },
+  {
+   "word": "greatest",
+   "start": 27.58,
+   "end": 27.88
+  },
+  {
+   "word": "legacy",
+   "start": 27.88,
+   "end": 28.42
+  },
+  {
+   "word": "isn't",
+   "start": 28.42,
+   "end": 28.8
+  },
+  {
+   "word": "what",
+   "start": 28.8,
+   "end": 28.94
+  },
+  {
+   "word": "we",
+   "start": 28.94,
+   "end": 29.1
+  },
+  {
+   "word": "leave",
+   "start": 29.1,
+   "end": 29.3
+  },
+  {
+   "word": "behind.",
+   "start": 29.3,
+   "end": 29.8
+  },
+  {
+   "word": "It's",
+   "start": 30.58,
+   "end": 31.34
+  },
+  {
+   "word": "what",
+   "start": 31.34,
+   "end": 31.46
+  },
+  {
+   "word": "we",
+   "start": 31.46,
+   "end": 31.62
+  },
+  {
+   "word": "leave",
+   "start": 31.62,
+   "end": 31.86
+  },
+  {
+   "word": "within",
+   "start": 31.86,
+   "end": 32.24
+  },
+  {
+   "word": "others.",
+   "start": 32.24,
+   "end": 32.64
+  },
+  {
+   "word": "Send",
+   "start": 33.62,
+   "end": 33.94
+  },
+  {
+   "word": "this",
+   "start": 33.94,
+   "end": 34.2
+  },
+  {
+   "word": "to",
+   "start": 34.2,
+   "end": 34.4
+  },
+  {
+   "word": "someone",
+   "start": 34.4,
+   "end": 34.8
+  },
+  {
+   "word": "whose",
+   "start": 34.8,
+   "end": 35.12
+  },
+  {
+   "word": "wisdom",
+   "start": 35.12,
+   "end": 35.52
+  },
+  {
+   "word": "shaped",
+   "start": 35.52,
+   "end": 35.94
+  },
+  {
+   "word": "your",
+   "start": 35.94,
+   "end": 36.2
+  },
+  {
+   "word": "life",
+   "start": 36.2,
+   "end": 36.64
+  },
+  {
+   "word": "and",
+   "start": 36.64,
+   "end": 37.14
+  },
+  {
+   "word": "follow",
+   "start": 37.14,
+   "end": 37.58
+  },
+  {
+   "word": "or",
+   "start": 37.58,
+   "end": 37.9
+  },
+  {
+   "word": "subscribe",
+   "start": 37.9,
+   "end": 38.4
+  },
+  {
+   "word": "for",
+   "start": 38.4,
+   "end": 39.1
+  },
+  {
+   "word": "a",
+   "start": 39.1,
+   "end": 39.22
+  },
+  {
+   "word": "new",
+   "start": 39.22,
+   "end": 39.42
+  },
+  {
+   "word": "Tori",
+   "start": 39.42,
+   "end": 39.74
+  },
+  {
+   "word": "Tai",
+   "start": 39.74,
+   "end": 39.96
+  },
+  {
+   "word": "Chi",
+   "start": 39.96,
+   "end": 40.18
+  }
+ ],
+ "aligned": [
+  {
+   "word": "Imagine",
+   "start": 0.0,
+   "end": 0.24,
+   "aligned": true
+  },
+  {
+   "word": "your",
+   "start": 0.24,
+   "end": 0.5,
+   "aligned": true
+  },
+  {
+   "word": "final",
+   "start": 0.5,
+   "end": 0.82,
+   "aligned": true
+  },
+  {
+   "word": "minutes",
+   "start": 0.82,
+   "end": 1.12,
+   "aligned": true
+  },
+  {
+   "word": "with",
+   "start": 1.12,
+   "end": 1.34,
+   "aligned": true
+  },
+  {
+   "word": "family.",
+   "start": 1.34,
+   "end": 1.74,
+   "aligned": true
+  },
+  {
+   "word": "What",
+   "start": 2.66,
+   "end": 2.9,
+   "aligned": true
+  },
+  {
+   "word": "would",
+   "start": 2.9,
+   "end": 3.04,
+   "aligned": true
+  },
+  {
+   "word": "you",
+   "start": 3.04,
+   "end": 3.18,
+   "aligned": true
+  },
+  {
+   "word": "say?",
+   "start": 3.18,
+   "end": 3.46,
+   "aligned": true
+  },
+  {
+   "word": "In",
+   "start": 4.22,
+   "end": 4.32,
+   "aligned": true
+  },
+  {
+   "word": "this",
+   "start": 4.32,
+   "end": 4.5,
+   "aligned": true
+  },
+  {
+   "word": "week's",
+   "start": 4.5,
+   "end": 4.88,
+   "aligned": true
+  },
+  {
+   "word": "Torah",
+   "start": 4.88,
+   "end": 5.08,
+   "aligned": true
+  },
+  {
+   "word": "portion,",
+   "start": 5.08,
+   "end": 5.5,
+   "aligned": true
+  },
+  {
+   "word": "Jacob,",
+   "start": 5.7,
+   "end": 5.98,
+   "aligned": true
+  },
+  {
+   "word": "on",
+   "start": 6.14,
+   "end": 6.24,
+   "aligned": true
+  },
+  {
+   "word": "his",
+   "start": 6.24,
+   "end": 6.36,
+   "aligned": true
+  },
+  {
+   "word": "deathbed,",
+   "start": 6.36,
+   "end": 6.88,
+   "aligned": true
+  },
+  {
+   "word": "doesn't",
+   "start": 7.24,
+   "end": 7.48,
+   "aligned": true
+  },
+  {
+   "word": "read",
+   "start": 7.48,
+   "end": 7.62,
+   "aligned": true
+  },
+  {
+   "word": "a",
+   "start": 7.62,
+   "end": 7.74,
+   "aligned": true
+  },
+  {
+   "word": "will.",
+   "start": 7.74,
+   "end": 7.98,
+   "aligned": true
+  },
+  {
+   "word": "He",
+   "start": 8.84,
+   "end": 9.0,
+   "aligned": true
+  },
+  {
+   "word": "gives",
+   "start": 9.0,
+   "end": 9.18,
+   "aligned": true
+  },
+  {
+   "word": "blessings.",
+   "start": 9.18,
+   "end": 9.62,
+   "aligned": true
+  },
+  {
+   "word": "He",
+   "start": 10.22,
+   "end": 10.4,
+   "aligned": true
+  },
+  {
+   "word": "gathers",
+   "start": 10.4,
+   "end": 10.74,
+   "aligned": true
+  },
+  {
+   "word": "his",
+   "start": 10.74,
+   "end": 10.98,
+   "aligned": true
+  },
+  {
+   "word": "children",
+   "start": 10.98,
+   "end": 11.42,
+   "aligned": true
+  },
+  {
+   "word": "and",
+   "start": 11.42,
+   "end": 11.72,
+   "aligned": true
+  },
+  {
+   "word": "grandchildren",
+   "start": 11.72,
+   "end": 12.18,
+   "aligned": true
+  },
+  {
+   "word": "and",
+   "start": 12.18,
+   "end": 12.98,
+   "aligned": true
+  },
+  {
+   "word": "speaks",
+   "start": 12.98,
+   "end": 13.24,
+   "aligned": true
+  },
+  {
+   "word": "to",
+   "start": 13.24,
+   "end": 13.48,
+   "aligned": true
+  },
+  {
+   "word": "each",
+   "start": 13.48,
+   "end": 13.72,
+   "aligned": true
+  },
+  {
+   "word": "one",
+   "start": 13.72,
+   "end": 14.08,
+   "aligned": true
+  },
+  {
+   "word": "about",
+   "start": 14.08,
+   "end": 14.78,
+   "aligned": true
+  },
+  {
+   "word": "who",
+   "start": 14.78,
+   "end": 15.06,
+   "aligned": true
+  },
+  {
+   "word": "they",
+   "start": 15.06,
+   "end": 15.24,
+   "aligned": true
+  },
+  {
+   "word": "are",
+   "start": 15.24,
+   "end": 15.52,
+   "aligned": true
+  },
+  {
+   "word": "and",
+   "start": 15.52,
+   "end": 16.28,
+   "aligned": true
+  },
+  {
+   "word": "who",
+   "start": 16.28,
+   "end": 16.5,
+   "aligned": true
+  },
+  {
+   "word": "they",
+   "start": 16.5,
+   "end": 16.68,
+   "aligned": true
+  },
+  {
+   "word": "can",
+   "start": 16.68,
+   "end": 16.86,
+   "aligned": true
+  },
+  {
+   "word": "become.",
+   "start": 16.86,
+   "end": 17.24,
+   "aligned": true
+  },
+  {
+   "word": "In",
+   "start": 18.48,
+   "end": 18.6,
+   "aligned": true
+  },
+  {
+   "word": "Tai",
+   "start": 18.6,
+   "end": 18.82,
+   "aligned": true
+  },
+  {
+   "word": "Chi,",
+   "start": 18.82,
+   "end": 19.04,
+   "aligned": true
+  },
+  {
+   "word": "knowledge",
+   "start": 19.58,
+   "end": 19.82,
+   "aligned": true
+  },
+  {
+   "word": "is",
+   "start": 19.82,
+   "end": 20.02,
+   "aligned": true
+  },
+  {
+   "word": "passed",
+   "start": 20.02,
+   "end": 20.26,
+   "aligned": true
+  },
+  {
+   "word": "down",
+   "start": 20.26,
+   "end": 20.58,
+   "aligned": true
+  },
+  {
+   "word": "across",
+   "start": 20.58,
+   "end": 20.86,
+   "aligned": true
+  },
+  {
+   "word": "generations",
+   "start": 20.86,
+   "end": 21.5,
+   "aligned": true
+  },
+  {
+   "word": "in",
+   "start": 21.5,
+   "end": 21.74,
+   "aligned": true
+  },
+  {
+   "word": "much",
+   "start": 21.74,
+   "end": 21.92,
+   "aligned": true
+  },
+  {
+   "word": "the",
+   "start": 21.92,
+   "end": 22.14,
+   "aligned": true
+  },
+  {
+   "word": "same",
+   "start": 22.14,
+   "end": 22.36,
+   "aligned": true
+  },
+  {
+   "word": "way:",
+   "start": 22.36,
+   "end": 22.64,
+   "aligned": true
+  },
+  {
+   "word": "not",
+   "start": 22.96,
+   "end": 23.16,
+   "aligned": true
+  },
+  {
+   "word": "just",
+   "start": 23.16,
+   "end": 23.36,
+   "aligned": true
+  },
+  {
+   "word": "through",
+   "start": 23.36,
+   "end": 23.62,
+   "aligned": true
+  },
+  {
+   "word": "words,",
+   "start": 23.62,
+   "end": 23.92,
+   "aligned": true
+  },
+  {
+   "word": "but",
+   "start": 24.26,
+   "end": 24.34,
+   "aligned": true
+  },
+  {
+   "word": "through",
+   "start": 24.34,
+   "end": 24.52,
+   "aligned": true
+  },
+  {
+   "word": "movement,",
+   "start": 24.52,
+   "end": 24.94,
+   "aligned": true
+  },
+  {
+   "word": "practice",
+   "start": 25.32,
+   "end": 25.8,
+   "aligned": true
+  },
+  {
+   "word": "and",
+   "start": 25.8,
+   "end": 26.06,
+   "aligned": true
+  },
+  {
+   "word": "example.",
+   "start": 26.06,
+   "end": 26.54,
+   "aligned": true
+  },
+  {
+   "word": "Our",
+   "start": 27.34,
+   "end": 27.58,
+   "aligned": true
+  },
+  {
+   "word": "greatest",
+   "start": 27.58,
+   "end": 27.88,
+   "aligned": true
+  },
+  {
+   "word": "legacy",
+   "start": 27.88,
+   "end": 28.42,
+   "aligned": true
+  },
+  {
+   "word": "isn't",
+   "start": 28.42,
+   "end": 28.8,
+   "aligned": true
+  },
+  {
+   "word": "what",
+   "start": 28.8,
+   "end": 28.94,
+   "aligned": true
+  },
+  {
+   "word": "we",
+   "start": 28.94,
+   "end": 29.1,
+   "aligned": true
+  },
+  {
+   "word": "leave",
+   "start": 29.1,
+   "end": 29.3,
+   "aligned": true
+  },
+  {
+   "word": "behind.",
+   "start": 29.3,
+   "end": 29.8,
+   "aligned": true
+  },
+  {
+   "word": "It's",
+   "start": 30.58,
+   "end": 31.34,
+   "aligned": true
+  },
+  {
+   "word": "what",
+   "start": 31.34,
+   "end": 31.46,
+   "aligned": true
+  },
+  {
+   "word": "we",
+   "start": 31.46,
+   "end": 31.62,
+   "aligned": true
+  },
+  {
+   "word": "leave",
+   "start": 31.62,
+   "end": 31.86,
+   "aligned": true
+  },
+  {
+   "word": "within",
+   "start": 31.86,
+   "end": 32.24,
+   "aligned": true
+  },
+  {
+   "word": "others.",
+   "start": 32.24,
+   "end": 32.64,
+   "aligned": true
+  },
+  {
+   "word": "Send",
+   "start": 33.62,
+   "end": 33.94,
+   "aligned": true
+  },
+  {
+   "word": "this",
+   "start": 33.94,
+   "end": 34.2,
+   "aligned": true
+  },
+  {
+   "word": "to",
+   "start": 34.2,
+   "end": 34.4,
+   "aligned": true
+  },
+  {
+   "word": "someone",
+   "start": 34.4,
+   "end": 34.8,
+   "aligned": true
+  },
+  {
+   "word": "whose",
+   "start": 34.8,
+   "end": 35.12,
+   "aligned": true
+  },
+  {
+   "word": "wisdom",
+   "start": 35.12,
+   "end": 35.52,
+   "aligned": true
+  },
+  {
+   "word": "shaped",
+   "start": 35.52,
+   "end": 35.94,
+   "aligned": true
+  },
+  {
+   "word": "your",
+   "start": 35.94,
+   "end": 36.2,
+   "aligned": true
+  },
+  {
+   "word": "life\u2014and",
+   "start": 36.2,
+   "end": 36.64,
+   "aligned": true
+  },
+  {
+   "word": "follow",
+   "start": 37.14,
+   "end": 37.58,
+   "aligned": true
+  },
+  {
+   "word": "or",
+   "start": 37.58,
+   "end": 37.9,
+   "aligned": true
+  },
+  {
+   "word": "subscribe",
+   "start": 37.9,
+   "end": 38.4,
+   "aligned": true
+  },
+  {
+   "word": "for",
+   "start": 38.4,
+   "end": 39.1,
+   "aligned": true
+  },
+  {
+   "word": "a",
+   "start": 39.1,
+   "end": 39.22,
+   "aligned": true
+  },
+  {
+   "word": "new",
+   "start": 39.22,
+   "end": 39.42,
+   "aligned": true
+  },
+  {
+   "word": "Torah",
+   "start": 39.42,
+   "end": 39.74,
+   "aligned": false
+  },
+  {
+   "word": "Tai",
+   "start": 39.74,
+   "end": 39.96,
+   "aligned": true
+  },
+  {
+   "word": "Chi",
+   "start": 39.96,
+   "end": 40.131,
+   "aligned": true
+  }
+ ]
+}
