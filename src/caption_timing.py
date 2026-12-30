@@ -237,6 +237,42 @@ def _spread_words(
     ]
 
 
+# A recognized word stamped with (almost) no duration is a Whisper
+# timestamp glitch, not speech. Real words last >= ~0.06s.
+COLLAPSED_WORD_MAX_S = 0.01
+
+
+def drop_collapsed_words(
+    recognized: Sequence[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Drop recognized words whose timestamps collapsed to a single instant.
+
+    Primed with the script, Whisper can repeat a phrase and stamp the
+    repeat (or the original) with zero-length words, all at one time
+    (Shemot, Dec 30: "Temple, where the priests had a similar idea." at
+    30.09s). Script words anchored to those stamps pile up at that
+    instant, so the minimum-duration polish merges them into one big
+    caption that ends early and leaves seconds of speech uncaptioned.
+    Dropping the collapsed stamps lets those script words anchor to a
+    correctly timed copy, or be spread over the voiced audio between
+    the neighbouring anchors.
+    """
+    kept: list[dict[str, Any]] = []
+    dropped: list[str] = []
+    for w in recognized:
+        dur = float(w["end"]) - float(w["start"])
+        if dur <= COLLAPSED_WORD_MAX_S and normalize_word(str(w.get("word") or "")):
+            dropped.append(str(w.get("word") or "").strip())
+            continue
+        kept.append(w)
+    if dropped:
+        print(
+            f"[captions] ignored {len(dropped)} Whisper word(s) with collapsed "
+            f"timestamps: {' '.join(dropped)}"
+        )
+    return kept
+
+
 def align_script_to_timings(
     script_words: Sequence[str],
     recognized: Sequence[dict[str, Any]],
@@ -255,6 +291,7 @@ def align_script_to_timings(
     """
     if not script_words:
         return []
+    recognized = drop_collapsed_words(recognized)
     script_norm = [(i, normalize_word(w)) for i, w in enumerate(script_words)]
     rec_items = [
         (i, normalize_word(str(w.get("word") or "")))
