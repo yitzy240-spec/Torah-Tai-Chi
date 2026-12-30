@@ -10,6 +10,50 @@ import { buildClipPayload } from '@/lib/clip-payload';
 
 export type CutType = 'hard' | 'fade';
 
+export type CaptionCheckIssue = {
+  code: string;
+  severity: 'warn' | 'error' | string;
+  start_s?: number;
+  end_s?: number;
+  message: string;
+};
+
+export type CaptionCheckReport = {
+  ok: boolean;
+  backend: string;
+  confidence: number | null;
+  issue_count: number;
+  max_cue_offset_s: number;
+  issues: CaptionCheckIssue[];
+  checked_at?: string;
+};
+
+function parseCaptionCheck(raw: unknown): CaptionCheckReport | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const r = raw as Record<string, unknown>;
+  if (typeof r.ok !== 'boolean' || typeof r.issue_count !== 'number') return null;
+  const issues = Array.isArray(r.issues)
+    ? r.issues
+        .filter((i): i is Record<string, unknown> => Boolean(i && typeof i === 'object'))
+        .map((i) => ({
+          code: String(i.code ?? ''),
+          severity: String(i.severity ?? 'warn'),
+          start_s: typeof i.start_s === 'number' ? i.start_s : undefined,
+          end_s: typeof i.end_s === 'number' ? i.end_s : undefined,
+          message: String(i.message ?? ''),
+        }))
+    : [];
+  return {
+    ok: r.ok,
+    backend: String(r.backend ?? 'unknown'),
+    confidence: typeof r.confidence === 'number' ? r.confidence : null,
+    issue_count: r.issue_count,
+    max_cue_offset_s: typeof r.max_cue_offset_s === 'number' ? r.max_cue_offset_s : 0,
+    issues,
+    checked_at: typeof r.checked_at === 'string' ? r.checked_at : undefined,
+  };
+}
+
 export type Phase4Props = {
   videoId: string;
   videoMp4Path: string | null;
@@ -34,6 +78,8 @@ export type Phase4Props = {
   hookText: string;
   captionOverride: string;
   burnOnScreenText: boolean;
+  /** Post-stitch automatic caption quality check stored in stitch_settings. */
+  captionCheck: CaptionCheckReport | null;
 };
 
 type ClipMeta = { setting_id: string | null; motion_ref_slug: string | null };
@@ -75,7 +121,7 @@ export async function getPhase4Props(
 
   const videoRow = videoResult.data as {
     id: string; mp4_path: string | null; thumb_path: string | null; job_id: string | null;
-    stitch_settings: { cuts?: Record<string, CutType>; on_screen?: { hook_text?: string; caption_override?: string; enabled?: boolean } } | null;
+    stitch_settings: { cuts?: Record<string, CutType>; on_screen?: { hook_text?: string; caption_override?: string; enabled?: boolean }; caption_check?: unknown } | null;
     composed_from_clip_ids: string[] | null;
     hook_text?: string | null;
     caption_override?: string | null;
@@ -159,5 +205,6 @@ export async function getPhase4Props(
     burnOnScreenText: Boolean(
       videoRow?.burn_on_screen_text ?? videoRow?.stitch_settings?.on_screen?.enabled ?? false,
     ),
+    captionCheck: parseCaptionCheck(videoRow?.stitch_settings?.caption_check),
   };
 }

@@ -48,9 +48,18 @@ image = (
         # head when framing varies. The ONNX model is bundled in references/.
         "opencv-python-headless>=4.8,<6",
     )
+    # CPU PyTorch + torchaudio for MMS_FA CTC forced alignment (primary
+    # caption aligner; faster-whisper above stays baked in as fallback).
+    .pip_install(
+        "torch",
+        "torchaudio",
+        extra_index_url="https://download.pytorch.org/whl/cpu",
+    )
     .run_commands(
         "python -c \"from faster_whisper import WhisperModel; "
         "WhisperModel('base', device='cpu', compute_type='int8')\"",
+        "python -c \"import torchaudio; "
+        "torchaudio.pipelines.MMS_FA.get_model(with_star=True)\"",
     )
     .add_local_dir("src", remote_path="/root/src")
     .add_local_dir("references", remote_path="/root/references")
@@ -259,14 +268,61 @@ def _materialize_poster_thumb(final_mp4: Path, dest: Path) -> Path:
     return extract_thumbnail(final_mp4, dest, percent=20.0)
 
 
+def _persist_caption_check(sb, job_id: str, report: dict) -> None:
+    """Save the post-stitch caption check in videos.stitch_settings and execution_events.
+
+    Uses the existing stitch_settings jsonb column (no schema migration) and
+    never raises so diagnostics can never block an upload.
+    """
+    from src.events import log_event
+
+    try:
+        row = _maybe_row(
+            sb.table("videos")
+            .select("id, stitch_settings")
+            .eq("job_id", job_id)
+            .maybe_single()
+        )
+        if row and row.get("id"):
+            existing = row.get("stitch_settings")
+            merged = dict(existing) if isinstance(existing, dict) else {}
+            merged["caption_check"] = report
+            sb.table("videos").update({"stitch_settings": merged}).eq("id", row["id"]).execute()
+    except Exception as err:
+        print(
+            f"[caption-check] stitch_settings save skipped for job {job_id}: "
+            f"{type(err).__name__}: {err}"
+        )
+
+    issue_count = int(report.get("issue_count") or 0)
+    backend = report.get("backend") or "unknown"
+    max_off = report.get("max_cue_offset_s")
+    level = "warn" if not report.get("ok", True) else "info"
+    msg = (
+        f"Caption check ({backend}): {issue_count} issue(s), max offset {max_off}s"
+        if issue_count
+        else f"Caption check ({backend}): ok, max offset {max_off}s"
+    )
+    log_event(
+        sb, actor="modal", level=level,
+        event="pipeline.caption_check",
+        subject_type="job", subject_id=job_id,
+        message=msg,
+        details=report,
+    )
+
+
 def _maybe_burn_on_screen_text(
     sb, job_id: str, dests: dict, have_subscribe: bool,
 ) -> None:
     """Best-effort burn-in after concat, before upload. Failures leave the
     unburned stitch in place so a paid clip set is never discarded."""
+    from src.caption_check import check_captions
+    from src.caption_timing import script_text_for_captions
     from src.on_screen_overlay import (
-        apply_on_screen_overlay, probe_duration_s, resolve_timed_words,
-        should_burn,
+        apply_on_screen_overlay, caption_cues_for_clips, hook_cue,
+        probe_duration_s, resolve_timed_words_with_meta, should_burn,
+        suppress_captions_during_hook,
     )
     from src.stitcher import (
         BRANDED_OUTRO_PATH, FOLLOW, SUBSCRIBE, SUBSCRIBE_OUTRO_PATH,
@@ -284,8 +340,8 @@ def _maybe_burn_on_screen_text(
         )
         follow_content_end = max(0.0, probe_duration_s(follow_path) - follow_outro_s)
         # Align once on the follow cut (same content timeline as subscribe)
-        # and reuse the timings so we don't run Whisper twice.
-        timed_words = resolve_timed_words(
+        # and reuse the timings so we don't run alignment twice.
+        timed_words, align_meta = resolve_timed_words_with_meta(
             follow_path, clips, settings.caption_override, follow_content_end,
         )
         print(
@@ -293,8 +349,37 @@ def _maybe_burn_on_screen_text(
             f"(hook={bool(settings.hook_text)}, "
             f"override={bool(settings.caption_override)}, "
             f"clips={len(clips)}, "
-            f"aligned_words={len(timed_words)})"
+            f"aligned_words={len(timed_words)}, "
+            f"backend={align_meta.get('backend')})"
         )
+        try:
+            script_text = script_text_for_captions(clips, settings.caption_override)
+            checked_cues = caption_cues_for_clips(
+                clips, follow_content_end,
+                caption_override=settings.caption_override,
+                timed_words=timed_words or None,
+            )
+            hk = hook_cue(settings.hook_text, follow_content_end, settings.hook_duration_s)
+            if hk:
+                checked_cues = suppress_captions_during_hook(
+                    checked_cues, hk["end"], hk["text"],
+                )
+            check_report = check_captions(
+                checked_cues,
+                script_text=script_text,
+                hook_cue=hk,
+                timed_words=timed_words,
+                audio_path=follow_path,
+                content_end=follow_content_end,
+                backend=str(align_meta.get("backend") or "unknown"),
+                confidence=align_meta.get("confidence"),
+            )
+            _persist_caption_check(sb, job_id, check_report)
+        except Exception as check_err:
+            print(
+                f"[caption-check] skipped for job {job_id}: "
+                f"{type(check_err).__name__}: {check_err}"
+            )
         tmp = follow_path.with_name(f"{follow_path.stem}_captioned{follow_path.suffix}")
         try:
             apply_on_screen_overlay(

@@ -16,7 +16,7 @@ import { isTerminalStage } from '@/lib/job-event-types';
 import { humanizeRenderError } from '@/lib/humanize-render-error';
 import { TransitionsControl } from './transitions-control';
 import { OnScreenTextControl } from './on-screen-text-control';
-import type { CutType } from '../_data/phase-4-data';
+import type { CaptionCheckReport, CutType } from '../_data/phase-4-data';
 
 interface Props {
   videoId: string;
@@ -36,6 +36,7 @@ interface Props {
   hookText: string;
   captionOverride: string;
   burnOnScreenText: boolean;
+  captionCheck?: CaptionCheckReport | null;
   onAdvance: () => void;
   onBack: () => void;
   /** Operator is editing the published video; re-stitch updates the live file. */
@@ -80,6 +81,7 @@ export function Phase4Stitched({
   hookText,
   captionOverride,
   burnOnScreenText,
+  captionCheck,
   onAdvance,
   onBack,
   editingLive,
@@ -286,6 +288,37 @@ export function Phase4Stitched({
           fold). The wrapper container keeps the scrub markers + clip
           labels aligned under the centered player on desktop and the
           full width on mobile (where maxWidth doesn't bind). */}
+      {captionCheck && !captionCheck.ok && captionCheck.issue_count > 0 && (
+        <div
+          role="alert"
+          style={{
+            maxWidth: 360,
+            margin: '0 auto 14px',
+            padding: '10px 14px',
+            background: '#FEF7E0',
+            border: '1px solid #E5B94C',
+            borderRadius: 10,
+            fontSize: 13,
+            lineHeight: 1.45,
+            color: '#5C3D00',
+          }}
+        >
+          <div style={{ fontWeight: 600, marginBottom: 4 }}>
+            Caption timing check flagged {captionCheck.issue_count}{' '}
+            {captionCheck.issue_count === 1 ? 'issue' : 'issues'}
+          </div>
+          <ul style={{ margin: '0 0 0 18px', padding: 0 }}>
+            {captionCheck.issues.slice(0, 3).map((iss, idx) => (
+              <li key={idx}>{iss.message}</li>
+            ))}
+          </ul>
+          {captionCheck.issue_count > 3 && (
+            <div style={{ marginTop: 4, fontSize: 12, opacity: 0.85 }}>
+              +{captionCheck.issue_count - 3} more — watch the preview before posting.
+            </div>
+          )}
+        </div>
+      )}
       <div style={{ maxWidth: 360, margin: '0 auto' }}>
       <video
         key={videoUrl}
