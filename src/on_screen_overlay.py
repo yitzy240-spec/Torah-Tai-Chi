@@ -1222,6 +1222,97 @@ def should_burn(settings: OnScreenSettings, clips: Sequence[ClipTranscript]) -> 
     return any((c.voiceover or "").strip() for c in clips)
 
 
+def resolve_timed_words_with_meta(
+    audio_path: Path,
+    clips: Sequence[ClipTranscript],
+    caption_override: str,
+    content_end: float,
+    *,
+    align_audio: bool = True,
+    timed_words: Sequence[dict[str, Any]] | None = None,
+    aligner_mode: str | None = None,
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Return (audio-aligned script-word timings, metadata).
+
+    Uses CTC forced alignment (torchaudio MMS_FA) by default when
+    CAPTION_ALIGNER is 'forced'/'auto', falling back automatically to the
+    existing Whisper path if forced alignment fails or confidence is low.
+    """
+    if timed_words:
+        return list(timed_words), {"backend": "precomputed", "confidence": None}
+    if not align_audio:
+        return [], {"backend": "even_split", "confidence": None}
+    script = script_text_for_captions(clips, caption_override)
+    if not script:
+        return [], {"backend": "empty", "confidence": None}
+    try:
+        mode = _caption_timing.get_caption_aligner_mode(aligner_mode)
+        paragraphs = split_override_paragraphs(caption_override)
+        use_per_clip_override = len(clips) > 1 and len(paragraphs) == len(clips)
+        fallback_reason: str | None = None
+
+        if mode in ("forced", "auto") and not use_per_clip_override:
+            try:
+                from src.forced_alignment import align_with_mms_fa, is_confident
+
+                fa_res = align_with_mms_fa(Path(audio_path), script, content_end)
+                ok, reason = is_confident(fa_res)
+                if ok:
+                    clipped = _caption_timing._clip_words_to_content(
+                        fa_res.words, content_end,
+                    )
+                    if clipped:
+                        return clipped, {
+                            "backend": "forced_alignment",
+                            "confidence": fa_res.mean_score,
+                            "min_score": fa_res.min_score,
+                            "low_confidence_fraction": fa_res.low_confidence_fraction,
+                        }
+                    fallback_reason = "clipped_empty"
+                else:
+                    fallback_reason = reason or "low_confidence"
+            except Exception as err:
+                fallback_reason = f"{type(err).__name__}: {err}"
+            print(
+                f"[overlay] forced alignment unavailable or low confidence "
+                f"({fallback_reason}); falling back to Whisper"
+            )
+
+        # Whisper fallback / explicit Whisper / per-clip override path.
+        silences = _caption_timing.detect_silences(audio_path)
+        recognized = _caption_timing.transcribe_checked(
+            audio_path, prompt=script, content_end=content_end,
+            silences=silences,
+        )
+        backend = "whisper_fallback" if fallback_reason else "whisper"
+        meta: dict[str, Any] = {"backend": backend, "confidence": None}
+        if fallback_reason:
+            meta["fallback_reason"] = fallback_reason
+        if use_per_clip_override:
+            per_clip = timed_override_words(
+                audio_path, [c.voiceover for c in clips], paragraphs, content_end,
+                recognized=recognized, silences=silences,
+                windows=scale_clip_windows(clips, content_end),
+            )
+            if per_clip:
+                return per_clip, meta
+        words = timed_script_words(
+            audio_path, script, content_end,
+            recognized=recognized, silences=silences,
+        )
+        return words, meta
+    except Exception as err:
+        print(
+            f"[overlay] speech alignment failed "
+            f"({type(err).__name__}: {err}); using even word-count split"
+        )
+        return [], {
+            "backend": "even_split",
+            "confidence": None,
+            "fallback_reason": f"{type(err).__name__}: {err}",
+        }
+
+
 def resolve_timed_words(
     audio_path: Path,
     clips: Sequence[ClipTranscript],
@@ -1232,44 +1323,11 @@ def resolve_timed_words(
     timed_words: Sequence[dict[str, Any]] | None = None,
 ) -> list[dict[str, Any]]:
     """Return audio-aligned script-word timings, or [] to trigger even split."""
-    if timed_words:
-        return list(timed_words)
-    if not align_audio:
-        return []
-    script = script_text_for_captions(clips, caption_override)
-    if not script:
-        return []
-    try:
-        # One Whisper pass and one pause scan, shared by every path below.
-        # Whisper is primed with the script as shown (the override when set):
-        # real spellings recognize far better than phonetic respellings.
-        silences = _caption_timing.detect_silences(audio_path)
-        # Falls back to an unprimed pass if the primed one skipped speech.
-        recognized = _caption_timing.transcribe_checked(
-            audio_path, prompt=script, content_end=content_end,
-            silences=silences,
-        )
-        paragraphs = split_override_paragraphs(caption_override)
-        if len(clips) > 1 and len(paragraphs) == len(clips):
-            # One paragraph per clip: the override is display text only and
-            # each clip's own voiceover is what gets timed to the audio.
-            per_clip = timed_override_words(
-                audio_path, [c.voiceover for c in clips], paragraphs, content_end,
-                recognized=recognized, silences=silences,
-                windows=scale_clip_windows(clips, content_end),
-            )
-            if per_clip:
-                return per_clip
-        return timed_script_words(
-            audio_path, script, content_end,
-            recognized=recognized, silences=silences,
-        )
-    except Exception as err:
-        print(
-            f"[overlay] speech alignment failed "
-            f"({type(err).__name__}: {err}); using even word-count split"
-        )
-        return []
+    words, _ = resolve_timed_words_with_meta(
+        audio_path, clips, caption_override, content_end,
+        align_audio=align_audio, timed_words=timed_words,
+    )
+    return words
 
 
 def apply_on_screen_overlay(

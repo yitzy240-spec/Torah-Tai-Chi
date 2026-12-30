@@ -5,7 +5,7 @@
 'use client';
 import { useRouter } from 'next/navigation';
 import { Phase4Stitched } from './phase-4-stitched';
-import type { CutType } from '../_data/phase-4-data';
+import type { CaptionCheckReport, CutType } from '../_data/phase-4-data';
 
 interface Props {
   parshaSlug: string;
@@ -24,6 +24,7 @@ interface Props {
   hookText: string;
   captionOverride: string;
   burnOnScreenText: boolean;
+  captionCheck?: CaptionCheckReport | null;
   /** Re-stitch will overwrite the published file immediately. */
   editingLive?: boolean;
 }

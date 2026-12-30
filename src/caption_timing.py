@@ -550,6 +550,93 @@ def _clip_words_to_content(
     return clipped
 
 
+DEFAULT_CAPTION_ALIGNER = "forced"
+
+
+def get_caption_aligner_mode(override: str | None = None) -> str:
+    """Return the active caption alignment backend ('forced', 'auto', or 'whisper').
+
+    Controlled via the CAPTION_ALIGNER environment variable (default: 'forced',
+    which runs CTC forced alignment via torchaudio MMS_FA and falls back to
+    Whisper automatically if alignment fails or confidence is low).
+    """
+    import os
+
+    raw = (override if override is not None else os.environ.get("CAPTION_ALIGNER", DEFAULT_CAPTION_ALIGNER))
+    mode = (raw or DEFAULT_CAPTION_ALIGNER).strip().lower()
+    if mode in ("whisper", "forced", "auto"):
+        return mode
+    return DEFAULT_CAPTION_ALIGNER
+
+
+def timed_script_words_with_meta(
+    audio_path: Path,
+    script_text: str,
+    content_end: float,
+    *,
+    model_size: str = DEFAULT_WHISPER_MODEL,
+    recognized: Sequence[dict[str, Any]] | None = None,
+    silences: Sequence[tuple[float, float]] | None = None,
+    aligner_mode: str | None = None,
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Align script words to speech and return (words, metadata).
+
+    When recognized is passed explicitly (tests / pre-transcribed fixtures),
+    uses the Whisper alignment path directly. Otherwise uses CTC forced
+    alignment by default (CAPTION_ALIGNER=forced) and falls back
+    automatically to Whisper if forced alignment fails or confidence is low.
+    """
+    words = [w for w in (script_text or "").split() if w]
+    if not words:
+        return [], {"backend": "empty", "confidence": None}
+
+    live = recognized is None
+    mode = get_caption_aligner_mode(aligner_mode)
+    fallback_reason: str | None = None
+
+    if live and mode in ("forced", "auto"):
+        try:
+            from src.forced_alignment import align_with_mms_fa, is_confident
+
+            fa_res = align_with_mms_fa(audio_path, script_text, content_end)
+            ok, reason = is_confident(fa_res)
+            if ok:
+                clipped = _clip_words_to_content(fa_res.words, content_end)
+                if clipped:
+                    return clipped, {
+                        "backend": "forced_alignment",
+                        "confidence": fa_res.mean_score,
+                        "min_score": fa_res.min_score,
+                        "low_confidence_fraction": fa_res.low_confidence_fraction,
+                    }
+                fallback_reason = "clipped_empty"
+            else:
+                fallback_reason = reason or "low_confidence"
+        except Exception as err:
+            fallback_reason = f"{type(err).__name__}: {err}"
+        print(
+            f"[captions] forced alignment unavailable or low confidence "
+            f"({fallback_reason}); falling back to Whisper"
+        )
+
+    if silences is None:
+        silences = detect_silences(audio_path) if live else []
+    rec = list(recognized) if recognized is not None else transcribe_checked(
+        audio_path, prompt=script_text, model_size=model_size,
+        content_end=content_end, silences=silences,
+    )
+    if content_end > 0:
+        rec = [w for w in rec if float(w["start"]) < content_end]
+    aligned = align_script_to_timings(words, rec, silences=silences)
+    backend = "whisper_fallback" if fallback_reason else "whisper"
+    meta: dict[str, Any] = {"backend": backend, "confidence": None}
+    if fallback_reason:
+        meta["fallback_reason"] = fallback_reason
+    if not aligned:
+        return [], meta
+    return _clip_words_to_content(aligned, content_end), meta
+
+
 def timed_script_words(
     audio_path: Path,
     script_text: str,
@@ -558,23 +645,17 @@ def timed_script_words(
     model_size: str = DEFAULT_WHISPER_MODEL,
     recognized: Sequence[dict[str, Any]] | None = None,
     silences: Sequence[tuple[float, float]] | None = None,
+    aligner_mode: str | None = None,
 ) -> list[dict[str, Any]]:
     """Align script words to speech. Empty list means 'use the even split'."""
-    words = [w for w in (script_text or "").split() if w]
-    if not words:
-        return []
-    live = recognized is None
-    rec = list(recognized) if recognized is not None else transcribe_word_timings(
-        audio_path, prompt=script_text, model_size=model_size, content_end=content_end,
+    aligned, _ = timed_script_words_with_meta(
+        audio_path, script_text, content_end,
+        model_size=model_size,
+        recognized=recognized,
+        silences=silences,
+        aligner_mode=aligner_mode,
     )
-    if silences is None:
-        silences = detect_silences(audio_path) if live else []
-    if content_end > 0:
-        rec = [w for w in rec if float(w["start"]) < content_end]
-    aligned = align_script_to_timings(words, rec, silences=silences)
-    if not aligned:
-        return []
-    return _clip_words_to_content(aligned, content_end)
+    return aligned
 
 
 def split_override_paragraphs(caption_override: str) -> list[str]:
